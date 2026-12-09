@@ -88,4 +88,42 @@ class OrderModel
             throw $e;
         }
     }
+
+    // Danh sách đơn của 1 khách (mới nhất trước)
+    public function getByUser(int $userId): array
+    {
+        $sql = "SELECT o.*,
+                       (SELECT COALESCE(SUM(oi.quantity), 0)
+                          FROM order_items oi WHERE oi.order_id = o.id) AS item_count
+                FROM orders o
+                WHERE o.user_id = :user_id
+                ORDER BY o.created_at DESC, o.id DESC";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':user_id' => $userId]);
+        return $stmt->fetchAll();
+    }
+
+    // 1 đơn kèm danh sách sản phẩm; chỉ trả về khi đúng chủ đơn
+    public function findForUser(int $orderId, int $userId)
+    {
+        $sql = "SELECT * FROM orders WHERE id = :id AND user_id = :user_id LIMIT 1";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':id' => $orderId, ':user_id' => $userId]);
+        $order = $stmt->fetch();
+
+        if (!$order) {
+            return null;
+        }
+
+        $itemsSql = "SELECT oi.*, p.image, p.category_id
+                     FROM order_items oi
+                     LEFT JOIN products p ON p.id = oi.product_id
+                     WHERE oi.order_id = :order_id
+                     ORDER BY oi.id ASC";
+        $itemsStmt = $this->conn->prepare($itemsSql);
+        $itemsStmt->execute([':order_id' => $orderId]);
+        $order['items'] = $itemsStmt->fetchAll();
+
+        return $order;
+    }
 }

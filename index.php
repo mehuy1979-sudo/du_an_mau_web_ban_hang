@@ -57,4 +57,6 @@ match ($act) {
     // Đặt hàng (yêu cầu đăng nhập)
     'thanh-toan'            => (new OrderController())->checkout(),
     'dang-dat-hang'         => (new OrderController())->place(),
+    'don-hang'              => (new OrderController())->history(),
+    'don-hang-chi-tiet'     => (new OrderController())->detail(),
 };

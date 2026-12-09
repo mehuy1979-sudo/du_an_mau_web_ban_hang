@@ -79,7 +79,7 @@ function currentUser(): ?array
 function requireLogin(): void
 {
     if (!isLoggedIn()) {
-        setFlash('error', 'Vui lòng đăng nhập để tiếp tục.');
+        setFlash('danger', 'Vui lòng đăng nhập để tiếp tục.');
         redirect('?act=dang-nhap');
     }
 }
@@ -138,9 +138,10 @@ function renderFlash(?array $flash = null): void
     ];
     $icon = $icons[$type];
 
-    // Toast popup tự ẩn sau 10 giây (data-bs-delay), hiển thị bên phải,
-    // below navbar (vị trí top do CSS/JS tính theo chiều cao thanh menu)
-    echo '<div class="toast-container app-toast-container position-fixed end-0 p-3" style="z-index: 1090;">'
+    // Toast popup tự ẩn sau 10 giây (data-bs-delay), hiển thị bên phải.
+    // Navbar sticky có backdrop-filter (tạo stacking context riêng) nên toast
+    // phải có z-index thấp hơn 1030 mới chịu nằm dưới menu như mong đợi.
+    echo '<div class="toast-container app-toast-container position-fixed end-0 p-3" style="z-index: 1020;">'
         . '<div class="toast app-toast toast-type-' . $type . ' border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true"'
         . ' data-bs-delay="10000" data-bs-autohide="true">'
         . '<div class="d-flex">'
@@ -241,6 +242,19 @@ function categoryTone(int $categoryId): array
         3 => ['liquid' => '#3f9c7c', 'bg' => '#e6f3ec'],
     ];
     return $map[$categoryId] ?? ['liquid' => '#9aa79f', 'bg' => '#f1f4f2'];
+}
+
+// Nhãn + class cho trạng thái đơn hàng
+function orderStatus(string $status): array
+{
+    return match ($status) {
+        'pending'   => ['Chờ xử lý', 'is-pending'],
+        'confirmed' => ['Đã xác nhận', 'is-confirmed'],
+        'shipping'  => ['Đang giao', 'is-shipping'],
+        'completed' => ['Hoàn tất', 'is-completed'],
+        'cancelled' => ['Đã hủy', 'is-cancelled'],
+        default     => [$status, ''],
+    };
 }
 
 // Lấy tham số GET dạng số nguyên

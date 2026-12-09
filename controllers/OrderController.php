@@ -128,4 +128,34 @@ class OrderController
         setFlash('success', 'Đặt hàng thành công. Chúng tôi sẽ liên hệ xác nhận đơn #' . $orderId . '.');
         redirect('?act=don-hang-chi-tiet&id=' . $orderId);
     }
+
+    // Lịch sử đơn hàng của khách
+    public function history()
+    {
+        requireLogin();
+
+        $userId = (int) currentUser()['id'];
+        $orders = $this->modelOrder->getByUser($userId);
+
+        $title = 'Đơn hàng của tôi';
+        require_once './views/order/history.php';
+    }
+
+    // Chi tiết 1 đơn của chính khách
+    public function detail()
+    {
+        requireLogin();
+
+        $userId  = (int) currentUser()['id'];
+        $orderId = getInt('id', 0);
+        $order   = $this->modelOrder->findForUser($orderId, $userId);
+
+        if (!$order) {
+            setFlash('danger', 'Đơn hàng không tồn tại.');
+            redirect('?act=don-hang');
+        }
+
+        $title = 'Đơn hàng #' . (int) $order['id'];
+        require_once './views/order/detail.php';
+    }
 }
