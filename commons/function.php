@@ -222,6 +222,27 @@ function formatPrice($price): string
     return number_format((float) $price, 0, ',', '.') . ' đ';
 }
 
+// Tổng số lượng sản phẩm trong giỏ (0 nếu chưa đăng nhập)
+function cartCount(): int
+{
+    if (!isLoggedIn() || !class_exists('CartModel')) {
+        return 0;
+    }
+    $cart = new CartModel();
+    return $cart->count((int) currentUser()['id']);
+}
+
+// Màu dung dịch + nền theo nhóm hương (dùng chung cho mọi nơi có flacon)
+function categoryTone(int $categoryId): array
+{
+    $map = [
+        1 => ['liquid' => '#e0a94a', 'bg' => '#fdf3de'],
+        2 => ['liquid' => '#e8827a', 'bg' => '#fdece8'],
+        3 => ['liquid' => '#3f9c7c', 'bg' => '#e6f3ec'],
+    ];
+    return $map[$categoryId] ?? ['liquid' => '#9aa79f', 'bg' => '#f1f4f2'];
+}
+
 // Lấy tham số GET dạng số nguyên
 function getInt(string $key, int $default = 0): int
 {

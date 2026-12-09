@@ -55,6 +55,16 @@ $isProducts = in_array($currentAct, ['san-pham', 'san-pham-chi-tiet'], true);
             </form>
 
             <ul class="navbar-nav align-items-lg-center">
+                <?php $navCartCount = cartCount(); ?>
+                <li class="nav-item">
+                    <a class="nav-cart" href="<?= e(BASE_URL) ?>?act=gio-hang" aria-label="Giỏ hàng">
+                        <i class="bi bi-bag"></i>
+                        <?php if ($navCartCount > 0): ?>
+                            <span class="nav-cart-count"><?= (int) $navCartCount ?></span>
+                        <?php endif; ?>
+                    </a>
+                </li>
+
                 <?php if ($currentUser): ?>
                     <li class="nav-item dropdown">
                         <a class="nav-link nav-account dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
@@ -63,6 +73,7 @@ $isProducts = in_array($currentAct, ['san-pham', 'san-pham-chi-tiet'], true);
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="<?= e(BASE_URL) ?>?act=thong-tin">Thông tin cá nhân</a></li>
                             <li><a class="dropdown-item" href="<?= e(BASE_URL) ?>?act=don-hang">Đơn hàng của tôi</a></li>
+                            <li><a class="dropdown-item" href="<?= e(BASE_URL) ?>?act=gio-hang">Giỏ hàng</a></li>
                             <li><hr class="dropdown-divider"></li>
                             <li>
                                 <form action="<?= e(BASE_URL) ?>?act=dang-xuat" method="post">

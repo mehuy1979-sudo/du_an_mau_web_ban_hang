@@ -11,12 +11,14 @@ startSession();
 require_once './controllers/ProductController.php';
 require_once './controllers/AuthController.php';
 require_once './controllers/ProfileController.php';
+require_once './controllers/CartController.php';
 
 // Require toàn bộ file Models
 require_once './models/ProductModel.php';
 require_once './models/UserModel.php';
 require_once './models/CategoryModel.php';
 require_once './models/ReviewModel.php';
+require_once './models/CartModel.php';
 
 // Route
 $act = $_GET['act'] ?? '/';
@@ -43,4 +45,8 @@ match ($act) {
     'thong-tin'                 => (new ProfileController())->index(),
     'thong-tin-cap-nhat'        => (new ProfileController())->update(),
     'thong-tin-doi-mat-khau'    => (new ProfileController())->changePassword(),
+
+    // Giỏ hàng (yêu cầu đăng nhập)
+    'gio-hang'              => (new CartController())->index(),
+    'gio-hang-them'         => (new CartController())->add(),
 };

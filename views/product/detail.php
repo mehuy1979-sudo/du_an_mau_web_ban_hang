@@ -83,7 +83,16 @@ $tone = $toneMap[(int) $product['category_id']] ?? ['liquid' => '#9aa79f', 'bg' 
 
         <div class="buy-row">
             <?php if ($inStock): ?>
-                <a class="btn btn-dark btn-lg" href="tel:19000000">Liên hệ đặt hàng — 1900 0000</a>
+                <form class="buy-form" action="<?= e(BASE_URL) ?>?act=gio-hang-them" method="post">
+                    <?= csrfField() ?>
+                    <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+                    <div class="buy-qty">
+                        <label class="visually-hidden" for="detailQty">Số lượng</label>
+                        <input id="detailQty" type="number" name="quantity" value="1" min="1"
+                               max="<?= (int) $product['stock'] ?>">
+                    </div>
+                    <button type="submit" class="btn btn-dark btn-lg">Thêm vào giỏ hàng</button>
+                </form>
             <?php else: ?>
                 <button class="btn btn-outline-secondary btn-lg" disabled>Hết hàng</button>
             <?php endif; ?>
