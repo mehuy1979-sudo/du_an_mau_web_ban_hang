@@ -9,9 +9,11 @@ startSession();
 
 // Require toàn bộ file Controllers
 require_once './controllers/ProductController.php';
+require_once './controllers/AuthController.php';
 
 // Require toàn bộ file Models
 require_once './models/ProductModel.php';
+require_once './models/UserModel.php';
 
 // Route
 $act = $_GET['act'] ?? '/';
@@ -23,4 +25,10 @@ match ($act) {
     // Trang chủ
     '/'=>(new ProductController())->Home(),
 
+    // Auth
+    'dang-ky'      => (new AuthController())->registerForm(),
+    'dang-ky-post' => (new AuthController())->register(),
+    'dang-nhap'    => (new AuthController())->loginForm(),
+    'dang-nhap-post' => (new AuthController())->login(),
+    'dang-xuat'    => (new AuthController())->logout(),
 };
