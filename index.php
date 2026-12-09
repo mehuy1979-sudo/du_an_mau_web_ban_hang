@@ -59,4 +59,5 @@ match ($act) {
     'dang-dat-hang'         => (new OrderController())->place(),
     'don-hang'              => (new OrderController())->history(),
     'don-hang-chi-tiet'     => (new OrderController())->detail(),
+    'huy-don'               => (new OrderController())->cancel(),
 };

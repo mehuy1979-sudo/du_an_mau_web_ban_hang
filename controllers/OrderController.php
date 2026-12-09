@@ -158,4 +158,25 @@ class OrderController
         $title = 'Đơn hàng #' . (int) $order['id'];
         require_once './views/order/detail.php';
     }
+
+    // Hủy đơn đang chờ xử lý
+    public function cancel()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('?act=don-hang');
+        }
+        verifyCsrf();
+        requireLogin();
+
+        $userId  = (int) currentUser()['id'];
+        $orderId = getInt('id', (int) postString('order_id'));
+
+        if ($this->modelOrder->cancel($orderId, $userId)) {
+            setFlash('success', 'Đã hủy đơn hàng #' . $orderId . '.');
+        } else {
+            setFlash('warning', 'Đơn hàng này không thể hủy.');
+        }
+
+        redirect('?act=don-hang-chi-tiet&id=' . $orderId);
+    }
 }

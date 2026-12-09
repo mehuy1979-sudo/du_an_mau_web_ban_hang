@@ -123,6 +123,15 @@ $canCancel = $order['status'] === 'pending';
                 <p class="order-cancelled-note"><i class="bi bi-x-circle"></i> Đơn hàng đã được hủy.</p>
             <?php endif; ?>
 
+            <?php if ($canCancel): ?>
+                <form action="<?= e(BASE_URL) ?>?act=huy-don&id=<?= (int) $order['id'] ?>" method="post"
+                      onsubmit="return confirm('Bạn chắc chắn muốn hủy đơn hàng này?');">
+                    <?= csrfField() ?>
+                    <input type="hidden" name="order_id" value="<?= (int) $order['id'] ?>">
+                    <button type="submit" class="btn btn-outline-dark w-100 mt-3">Hủy đơn hàng</button>
+                </form>
+            <?php endif; ?>
+
             <a href="<?= e(BASE_URL) ?>?act=don-hang" class="cart-continue justify-content-center w-100">
                 <i class="bi bi-arrow-left"></i> Về danh sách đơn
             </a>

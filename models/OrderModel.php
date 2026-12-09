@@ -126,4 +126,54 @@ class OrderModel
 
         return $order;
     }
+
+    /**
+     * Hủy đơn đang chờ xử lý và hoàn lại tồn kho (transaction).
+     * Trả về true nếu đơn thực sự bị hủy ở lần gọi này.
+     */
+    public function cancel(int $orderId, int $userId): bool
+    {
+        $this->conn->beginTransaction();
+
+        try {
+            // Khóa dòng đơn để 2 request hủy đồng thời không hoàn kho 2 lần
+            $stmt = $this->conn->prepare(
+                "SELECT status FROM orders WHERE id = :id AND user_id = :user_id FOR UPDATE"
+            );
+            $stmt->execute([':id' => $orderId, ':user_id' => $userId]);
+            $status = $stmt->fetchColumn();
+
+            if ($status !== 'pending') {
+                $this->conn->rollBack();
+                return false;
+            }
+
+            $items = $this->conn->prepare(
+                "SELECT product_id, quantity FROM order_items WHERE order_id = :order_id"
+            );
+            $items->execute([':order_id' => $orderId]);
+            $rows = $items->fetchAll();
+
+            $restore = $this->conn->prepare(
+                "UPDATE products SET stock = stock + :quantity WHERE id = :id"
+            );
+            foreach ($rows as $row) {
+                $restore->execute([
+                    ':quantity' => (int) $row['quantity'],
+                    ':id'       => (int) $row['product_id'],
+                ]);
+            }
+
+            $update = $this->conn->prepare(
+                "UPDATE orders SET status = 'cancelled' WHERE id = :id AND user_id = :user_id"
+            );
+            $update->execute([':id' => $orderId, ':user_id' => $userId]);
+
+            $this->conn->commit();
+            return true;
+        } catch (Throwable $e) {
+            $this->conn->rollBack();
+            throw $e;
+        }
+    }
 }
