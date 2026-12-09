@@ -1,6 +1,7 @@
 <?php
 $title = $title ?? 'Bộ sưu tập';
 $activeCategory = $category['id'] ?? 0;
+$keyword = $keyword ?? '';
 require './views/layout/header.php';
 ?>
 
@@ -9,19 +10,21 @@ require './views/layout/header.php';
     <h1><?= e($title) ?></h1>
 </div>
 
-<div class="row g-5">
+<div class="row g-4 g-lg-5">
     <aside class="col-lg-3">
         <div class="filter-panel">
-            <h6>Tìm kiếm</h6>
             <form class="filter-search" action="<?= e(BASE_URL) ?>" method="get">
                 <input type="hidden" name="act" value="san-pham">
                 <?php if ($activeCategory): ?>
                     <input type="hidden" name="category" value="<?= (int) $activeCategory ?>">
                 <?php endif; ?>
                 <label class="visually-hidden" for="listKeyword">Từ khóa</label>
-                <input id="listKeyword" type="search" name="keyword"
-                       placeholder="Tên hoặc thương hiệu..."
-                       value="<?= e($keyword ?? '') ?>">
+                <div class="filter-search-row">
+                    <input id="listKeyword" type="search" name="keyword"
+                           placeholder="Tìm theo tên hoặc thương hiệu"
+                           value="<?= e($keyword) ?>">
+                    <button type="submit" aria-label="Tìm kiếm"><i class="bi bi-search"></i></button>
+                </div>
             </form>
 
             <h6>Nhóm hương</h6>
@@ -41,7 +44,7 @@ require './views/layout/header.php';
                 <?php endforeach; ?>
             </ul>
 
-            <?php if (!empty($keyword)): ?>
+            <?php if ($keyword !== '' || $activeCategory): ?>
                 <a href="<?= e(BASE_URL) ?>?act=san-pham" class="btn btn-outline-secondary btn-sm w-100 mt-4">Xóa bộ lọc</a>
             <?php endif; ?>
         </div>
@@ -49,16 +52,13 @@ require './views/layout/header.php';
 
     <div class="col-lg-9">
         <div class="results-bar">
-            <h2 style="font-size: 1.5rem;" class="mb-0">
-                <?= e($category['name'] ?? ($keyword !== '' ? 'Kết quả tìm kiếm' : 'Tất cả sản phẩm')) ?>
-            </h2>
             <span class="count"><?= (int) $pagination['total'] ?> sản phẩm</span>
         </div>
 
         <?php if (empty($products)): ?>
-            <div class="border p-5 text-center" style="border-color: var(--line) !important;">
-                <h3 class="mb-2">Không tìm thấy sản phẩm</h3>
-                <p class="mb-4">Thử từ khóa khác hoặc xem toàn bộ bộ sưu tập.</p>
+            <div class="empty-state">
+                <h3>Không tìm thấy sản phẩm</h3>
+                <p>Thử từ khóa khác hoặc xem toàn bộ bộ sưu tập.</p>
                 <a href="<?= e(BASE_URL) ?>?act=san-pham" class="btn btn-dark">Xem tất cả</a>
             </div>
         <?php else: ?>

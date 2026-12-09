@@ -2,7 +2,6 @@
 $title = $product['name'] ?? 'Chi tiết sản phẩm';
 require './views/layout/header.php';
 
-$detailUrl = BASE_URL . '?act=san-pham-chi-tiet&id=' . (int) $product['id'];
 $hasImage = !empty($product['image']) && file_exists(PATH_ROOT . $product['image']);
 $inStock = (int) $product['stock'] > 0;
 $starCount = (int) round((float) $reviewSummary['avg']);
@@ -25,7 +24,7 @@ $liquid = $liquidTones[(int) $product['category_id']] ?? '#a89a83';
     <span class="current"><?= e($product['name']) ?></span>
 </div>
 
-<div class="row g-5 pb-5">
+<div class="row g-4 g-lg-5 pb-4 pb-lg-5">
     <div class="col-lg-6">
         <div class="detail-media">
             <?php if ($hasImage): ?>
@@ -84,19 +83,20 @@ $liquid = $liquidTones[(int) $product['category_id']] ?? '#a89a83';
 
         <div class="buy-row">
             <?php if ($inStock): ?>
-                <button class="btn btn-dark btn-lg" disabled>Thêm vào giỏ hàng</button>
-                <span class="text-muted" style="font-size: .74rem;">Giỏ hàng sẽ mở ở bước tiếp theo.</span>
+                <a class="btn btn-dark btn-lg" href="tel:19000000">Liên hệ đặt hàng — 1900 0000</a>
             <?php else: ?>
                 <button class="btn btn-outline-secondary btn-lg" disabled>Hết hàng</button>
             <?php endif; ?>
         </div>
-
-        <div class="mt-4 pt-4" style="border-top: 1px solid var(--line);">
-            <h2 style="font-size: 1.35rem;" class="mb-2">Mô tả</h2>
-            <p class="description-body mb-0"><?= e($product['description'] ?? 'Đang cập nhật.') ?></p>
-        </div>
+        <p class="order-note">Thanh toán khi nhận hàng (COD) · Giao toàn quốc · Kiểm tra trước khi trả tiền.</p>
     </div>
 </div>
+
+<section class="detail-description">
+    <span class="eyebrow">Về sản phẩm</span>
+    <h2>Mô tả</h2>
+    <p class="description-body mb-0"><?= e($product['description'] ?? 'Đang cập nhật.') ?></p>
+</section>
 
 <?php if (!empty($relatedProducts)): ?>
     <section class="section-block">

@@ -16,11 +16,10 @@ class ProductController
 
     public function Home()
     {
-        $title = null;
+        $title = 'Nước Hoa Chính Hãng';
         $categories = $this->modelCategory->getAll();
         $newProducts = $this->modelProduct->getNewProducts(8);
         $featuredProducts = $this->modelProduct->getFeaturedProducts(4);
-        $totalProducts = $this->modelProduct->countProducts();
         require_once './views/trangchu.php';
     }
 

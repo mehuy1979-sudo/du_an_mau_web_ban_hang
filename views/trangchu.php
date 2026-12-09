@@ -3,44 +3,31 @@ $title = $title ?? null;
 require './views/layout/header.php';
 ?>
 
-<section class="hero-editorial">
-    <div class="row align-items-end g-5">
+<section class="hero">
+    <div class="row align-items-center g-4 g-lg-5">
         <div class="col-lg-7">
             <span class="eyebrow">Bộ sưu tập 2026</span>
-            <h1>Hương thơm<br>là <em>chữ ký</em><br>của riêng bạn.</h1>
-            <p class="lead">
-                Không phải mọi mùi hương đều dành cho bạn. Chúng tôi tuyển chọn những chai nước hoa
-                chính hãng, có gu, để bạn tìm ra thứ mùi khiến người khác nhớ về mình.
+            <h1>Hương thơm là<br><em>chữ ký</em> của riêng bạn.</h1>
+            <p class="hero-lead">
+                Tuyển chọn nước hoa chính hãng từ những nhà nước hoa lâu đời.
+                Mỗi chai là một câu chuyện — chúng tôi giúp bạn tìm đúng câu chuyện của mình.
             </p>
             <div class="d-flex flex-wrap gap-3">
                 <a href="<?= e(BASE_URL) ?>?act=san-pham" class="btn btn-dark btn-lg">Khám phá bộ sưu tập</a>
                 <a href="<?= e(BASE_URL) ?>?act=san-pham&category=2" class="btn btn-outline-dark btn-lg">Dành cho nữ</a>
             </div>
-
-            <div class="hero-meta">
-                <div>
-                    <strong><?= (int) ($totalProducts ?? 12) ?></strong>
-                    <span>Chai nước hoa</span>
-                </div>
-                <div>
-                    <strong>03</strong>
-                    <span>Nhóm hương</span>
-                </div>
-                <div>
-                    <strong>COD</strong>
-                    <span>Thanh toán</span>
-                </div>
-            </div>
         </div>
 
-        <div class="col-lg-5 d-none d-lg-block text-end">
-            <p class="mb-2" style="font-size: .68rem; letter-spacing: .18em; text-transform: uppercase; color: var(--ink-muted);">
-                Ghi chú của người tuyển chọn
-            </p>
-            <p class="fst-italic mb-0" style="font-family: var(--font-display); font-size: 1.25rem; line-height: 1.45; max-width: 24rem; margin-left: auto; color: var(--ink-soft);">
-                “Một chai nước hoa tốt không cần phải hét lên. Nó chỉ cần ở lại —
-                trên cổ áo, trong ký ức của người đối diện.”
-            </p>
+        <div class="col-lg-5">
+            <div class="hero-art" aria-hidden="true">
+                <span class="product-placeholder is-large" style="--liquid: #b08d57;">
+                    <span class="flacon">
+                        <span class="flacon-cap"></span>
+                        <span class="flacon-neck"></span>
+                        <span class="flacon-body"></span>
+                    </span>
+                </span>
+            </div>
         </div>
     </div>
 </section>
@@ -104,31 +91,23 @@ require './views/layout/header.php';
     </section>
 <?php endif; ?>
 
-<section class="section-block">
-    <div class="row align-items-center g-4">
-        <div class="col-lg-5">
-            <span class="eyebrow">Cam kết</span>
-            <h2>Chính hãng,<br>hoặc không là gì cả.</h2>
+<section class="promise-band">
+    <div class="row g-4">
+        <div class="col-sm-6 col-lg-3">
+            <h6>Chính hãng</h6>
+            <p>Thông tin nhà sản xuất, dung tích và mô tả hương rõ ràng.</p>
         </div>
-        <div class="col-lg-7">
-            <div class="row g-4">
-                <div class="col-sm-6">
-                    <h6 style="font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--brass-deep);">01 — Nguồn gốc</h6>
-                    <p class="mb-0">Mỗi sản phẩm đều có thông tin nhà sản xuất, dung tích và mô tả hương rõ ràng.</p>
-                </div>
-                <div class="col-sm-6">
-                    <h6 style="font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--brass-deep);">02 — Thanh toán</h6>
-                    <p class="mb-0">Chỉ thanh toán khi nhận hàng — bạn kiểm tra trước, trả tiền sau.</p>
-                </div>
-                <div class="col-sm-6">
-                    <h6 style="font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--brass-deep);">03 — Đổi trả</h6>
-                    <p class="mb-0">Hỗ trợ đổi trả với sản phẩm còn nguyên tem, chưa sử dụng.</p>
-                </div>
-                <div class="col-sm-6">
-                    <h6 style="font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; color: var(--brass-deep);">04 — Tư vấn</h6>
-                    <p class="mb-0">Liên hệ hotline để được gợi ý mùi hương phù hợp với bạn.</p>
-                </div>
-            </div>
+        <div class="col-sm-6 col-lg-3">
+            <h6>Thanh toán COD</h6>
+            <p>Kiểm tra hàng trước khi trả tiền, giao toàn quốc.</p>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <h6>Đổi trả</h6>
+            <p>Hỗ trợ đổi trả với sản phẩm còn nguyên tem, chưa sử dụng.</p>
+        </div>
+        <div class="col-sm-6 col-lg-3">
+            <h6>Tư vấn</h6>
+            <p>Hotline 1900 0000 để được gợi ý mùi hương phù hợp.</p>
         </div>
     </div>
 </section>

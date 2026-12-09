@@ -67,9 +67,9 @@ $liquid = $liquidTones[(int) $product['category_id']] ?? '#a89a83';
             <div class="product-bottom">
                 <span class="price-text"><?= formatPrice($product['price']) ?></span>
                 <?php if ($inStock): ?>
-                    <a href="<?= e($detailUrl) ?>" class="small text-decoration-underline">Chọn</a>
+                    <a href="<?= e($detailUrl) ?>" class="product-cta">Chi tiết</a>
                 <?php else: ?>
-                    <span class="small text-muted">Tạm hết</span>
+                    <span class="product-cta is-out">Tạm hết</span>
                 <?php endif; ?>
             </div>
         </div>
