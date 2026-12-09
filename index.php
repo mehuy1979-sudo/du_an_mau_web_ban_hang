@@ -12,6 +12,7 @@ require_once './controllers/ProductController.php';
 require_once './controllers/AuthController.php';
 require_once './controllers/ProfileController.php';
 require_once './controllers/CartController.php';
+require_once './controllers/OrderController.php';
 
 // Require toàn bộ file Models
 require_once './models/ProductModel.php';
@@ -51,4 +52,7 @@ match ($act) {
     'gio-hang-them'         => (new CartController())->add(),
     'gio-hang-cap-nhat'     => (new CartController())->update(),
     'gio-hang-xoa'          => (new CartController())->remove(),
+
+    // Đặt hàng (yêu cầu đăng nhập)
+    'thanh-toan'            => (new OrderController())->checkout(),
 };
