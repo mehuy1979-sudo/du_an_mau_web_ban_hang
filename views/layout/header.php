@@ -30,9 +30,11 @@ $currentUser = currentUser();
 
             <form class="d-flex me-lg-3 my-2 my-lg-0" role="search" action="<?= e(BASE_URL) ?>" method="get">
                 <input type="hidden" name="act" value="san-pham">
-                <input class="form-control form-control-sm me-2" type="search" name="keyword"
-                       placeholder="Tìm nước hoa, thương hiệu..." value="<?= e($_GET['keyword'] ?? '') ?>">
-                <button class="btn btn-outline-light btn-sm" type="submit"><i class="bi bi-search"></i></button>
+                <div class="input-group input-group-sm">
+                    <input class="form-control" type="search" name="keyword"
+                           placeholder="Tìm nước hoa, thương hiệu..." value="<?= e($_GET['keyword'] ?? '') ?>">
+                    <button class="btn btn-outline-light" type="submit"><i class="bi bi-search"></i></button>
+                </div>
             </form>
 
             <ul class="navbar-nav align-items-lg-center">

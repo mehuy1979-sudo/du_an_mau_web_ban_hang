@@ -57,7 +57,7 @@ class ProductModel
      * Xây dựng điều kiện WHERE chung cho danh sách sản phẩm.
      * @return array [string $where, array $params]
      */
-    private function buildFilter(int $categoryId = 0): array
+    private function buildFilter(int $categoryId = 0, string $keyword = ''): array
     {
         $where = "p.status = 1";
         $params = [];
@@ -67,13 +67,18 @@ class ProductModel
             $params[':category_id'] = $categoryId;
         }
 
+        if ($keyword !== '') {
+            $where .= " AND (p.name LIKE :keyword OR p.brand LIKE :keyword OR c.name LIKE :keyword)";
+            $params[':keyword'] = '%' . $keyword . '%';
+        }
+
         return [$where, $params];
     }
 
-    // Danh sách sản phẩm có phân trang (lọc theo danh mục nếu có)
-    public function getProductsPaginated(int $limit, int $offset, int $categoryId = 0)
+    // Danh sách sản phẩm có phân trang (lọc theo danh mục, tìm theo từ khóa)
+    public function getProductsPaginated(int $limit, int $offset, int $categoryId = 0, string $keyword = '')
     {
-        [$where, $params] = $this->buildFilter($categoryId);
+        [$where, $params] = $this->buildFilter($categoryId, $keyword);
 
         $sql = "SELECT p.*, c.name AS category_name
                 FROM products p
@@ -83,7 +88,7 @@ class ProductModel
                 LIMIT :limit OFFSET :offset";
         $stmt = $this->conn->prepare($sql);
         foreach ($params as $key => $value) {
-            $stmt->bindValue($key, $value, PDO::PARAM_INT);
+            $stmt->bindValue($key, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
         }
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
@@ -91,13 +96,14 @@ class ProductModel
         return $stmt->fetchAll();
     }
 
-    // Đếm tổng số sản phẩm đang bán (lọc theo danh mục nếu có)
-    public function countProducts(int $categoryId = 0): int
+    // Đếm tổng số sản phẩm đang bán (lọc theo danh mục, tìm theo từ khóa)
+    public function countProducts(int $categoryId = 0, string $keyword = ''): int
     {
-        [$where, $params] = $this->buildFilter($categoryId);
+        [$where, $params] = $this->buildFilter($categoryId, $keyword);
 
         $sql = "SELECT COUNT(*)
                 FROM products p
+                JOIN categories c ON c.id = p.category_id
                 WHERE {$where}";
         $stmt = $this->conn->prepare($sql);
         $stmt->execute($params);

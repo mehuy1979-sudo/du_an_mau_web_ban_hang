@@ -5,7 +5,7 @@ require './views/layout/header.php';
 ?>
 <div class="row">
     <aside class="col-lg-3 mb-4">
-        <div class="card border-0 shadow-sm">
+        <div class="card border-0 shadow-sm mb-3">
             <div class="card-header bg-white fw-bold">Danh mục</div>
             <div class="list-group list-group-flush">
                 <a href="<?= e(BASE_URL) ?>?act=san-pham"
