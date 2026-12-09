@@ -7,17 +7,17 @@ $detailUrl = BASE_URL . '?act=san-pham-chi-tiet&id=' . (int) $product['id'];
 $hasImage = !empty($product['image']) && file_exists(PATH_ROOT . $product['image']);
 $inStock = (int) $product['stock'] > 0;
 
-// Tông màu "dung dịch" cho minh hoạ chai nước hoa (theo nhóm hương)
-$liquidTones = [
-    1 => '#b08d57', // nam — hổ phách
-    2 => '#b9808a', // nữ — hồng khô
-    3 => '#8b9a7f', // unisex — xô thơm
+// Bảng màu tươi theo nhóm hương: hổ phách · san hô · ngọc bích
+$toneMap = [
+    1 => ['liquid' => '#e0a94a', 'bg' => '#fdf3de'],
+    2 => ['liquid' => '#e8827a', 'bg' => '#fdece8'],
+    3 => ['liquid' => '#3f9c7c', 'bg' => '#e6f3ec'],
 ];
-$liquid = $liquidTones[(int) $product['category_id']] ?? '#a89a83';
+$tone = $toneMap[(int) $product['category_id']] ?? ['liquid' => '#9aa79f', 'bg' => '#f1f4f2'];
 ?>
 <div class="col-6 col-lg-3 col-md-4">
     <article class="product-card">
-        <div class="product-media">
+        <div class="product-media" style="--tone-bg: <?= e($tone['bg']) ?>;">
             <?php if (!$inStock): ?>
                 <span class="product-flag is-out">Hết hàng</span>
             <?php endif; ?>
@@ -26,7 +26,7 @@ $liquid = $liquidTones[(int) $product['category_id']] ?? '#a89a83';
                 <?php if ($hasImage): ?>
                     <img src="<?= e(BASE_URL . $product['image']) ?>" alt="<?= e($product['name']) ?>" loading="lazy">
                 <?php else: ?>
-                    <span class="product-placeholder" style="--liquid: <?= e($liquid) ?>;" aria-hidden="true">
+                    <span class="product-placeholder" style="--liquid: <?= e($tone['liquid']) ?>;" aria-hidden="true">
                         <span class="flacon">
                             <span class="flacon-cap"></span>
                             <span class="flacon-neck"></span>

@@ -10,7 +10,7 @@
                     Tuyển chọn nước hoa chính hãng từ những nhà nước hoa lâu đời.
                     Mỗi chai là một câu chuyện — chúng tôi giúp bạn tìm đúng câu chuyện của mình.
                 </p>
-                <p class="mb-0" style="font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; opacity: .5;">
+                <p class="mb-0" style="font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--amber);">
                     Thanh toán khi nhận hàng (COD) — toàn quốc
                 </p>
             </div>

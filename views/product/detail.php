@@ -6,12 +6,12 @@ $hasImage = !empty($product['image']) && file_exists(PATH_ROOT . $product['image
 $inStock = (int) $product['stock'] > 0;
 $starCount = (int) round((float) $reviewSummary['avg']);
 
-$liquidTones = [
-    1 => '#b08d57',
-    2 => '#b9808a',
-    3 => '#8b9a7f',
+$toneMap = [
+    1 => ['liquid' => '#e0a94a', 'bg' => '#fdf3de'],
+    2 => ['liquid' => '#e8827a', 'bg' => '#fdece8'],
+    3 => ['liquid' => '#3f9c7c', 'bg' => '#e6f3ec'],
 ];
-$liquid = $liquidTones[(int) $product['category_id']] ?? '#a89a83';
+$tone = $toneMap[(int) $product['category_id']] ?? ['liquid' => '#9aa79f', 'bg' => '#f1f4f2'];
 ?>
 
 <div class="breadcrumb-line">
@@ -26,11 +26,11 @@ $liquid = $liquidTones[(int) $product['category_id']] ?? '#a89a83';
 
 <div class="row g-4 g-lg-5 pb-4 pb-lg-5">
     <div class="col-lg-6">
-        <div class="detail-media">
+        <div class="detail-media" style="--tone-bg: <?= e($tone['bg']) ?>;">
             <?php if ($hasImage): ?>
                 <img src="<?= e(BASE_URL . $product['image']) ?>" alt="<?= e($product['name']) ?>">
             <?php else: ?>
-                <span class="product-placeholder is-large" style="--liquid: <?= e($liquid) ?>;" aria-hidden="true">
+                <span class="product-placeholder is-large" style="--liquid: <?= e($tone['liquid']) ?>;" aria-hidden="true">
                     <span class="flacon">
                         <span class="flacon-cap"></span>
                         <span class="flacon-neck"></span>

@@ -20,7 +20,7 @@ require './views/layout/header.php';
 
         <div class="col-lg-5">
             <div class="hero-art" aria-hidden="true">
-                <span class="product-placeholder is-large" style="--liquid: #b08d57;">
+                <span class="product-placeholder is-large" style="--liquid: #3f9c7c;">
                     <span class="flacon">
                         <span class="flacon-cap"></span>
                         <span class="flacon-neck"></span>
