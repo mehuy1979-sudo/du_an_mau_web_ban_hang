@@ -65,5 +65,5 @@ $currentUser = currentUser();
 </nav>
 
 <main class="flex-grow-1">
+    <?php renderFlash(); ?>
     <div class="container py-4">
-        <?php renderFlash(); ?>

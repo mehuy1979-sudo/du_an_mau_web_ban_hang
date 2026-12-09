@@ -8,15 +8,7 @@ require './views/layout/header.php';
             <div class="card-body p-4">
                 <h3 class="text-center mb-4">Đăng ký tài khoản</h3>
 
-                <?php if (!empty($errors)): ?>
-                    <div class="alert alert-danger">
-                        <ul class="mb-0 ps-3">
-                            <?php foreach ($errors as $error): ?>
-                                <li><?= e($error) ?></li>
-                            <?php endforeach; ?>
-                        </ul>
-                    </div>
-                <?php endif; ?>
+                <?php renderErrorToast($errors ?? []); ?>
 
                 <form action="<?= e(BASE_URL) ?>?act=dang-ky-post" method="post" novalidate>
                     <?= csrfField() ?>

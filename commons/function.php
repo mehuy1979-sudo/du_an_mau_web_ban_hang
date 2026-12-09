@@ -113,17 +113,59 @@ function getFlash(): ?array
     return null;
 }
 
-function renderFlash(): void
+/**
+ * Hiển thị thông báo dạng toast popup (góc trên bên phải).
+ * Tham số $flash tùy chọn: ['type' => ..., 'message' => ...].
+ */
+function renderFlash(?array $flash = null): void
 {
-    $flash = getFlash();
-    if (!$flash) {
+    if ($flash === null) {
+        $flash = getFlash();
+    }
+    if (!$flash || empty($flash['message'])) {
         return;
     }
-    $type = in_array($flash['type'], ['success', 'danger', 'warning', 'info']) ? $flash['type'] : 'info';
-    echo '<div class="alert alert-' . $type . ' alert-dismissible fade show" role="alert">'
-        . e($flash['message'])
-        . '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>'
+
+    $type = in_array($flash['type'] ?? 'info', ['success', 'danger', 'warning', 'info'], true)
+        ? $flash['type']
+        : 'info';
+
+    $icons = [
+        'success' => 'bi-check-circle-fill',
+        'danger'  => 'bi-x-circle-fill',
+        'warning' => 'bi-exclamation-triangle-fill',
+        'info'    => 'bi-info-circle-fill',
+    ];
+    $icon = $icons[$type];
+
+    // Toast popup tự ẩn sau 10 giây (data-bs-delay), hiển thị góc trên bên phải
+    echo '<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090;">'
+        . '<div class="toast app-toast toast-type-' . $type . ' border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true"'
+        . ' data-bs-delay="10000" data-bs-autohide="true">'
+        . '<div class="d-flex">'
+        . '<div class="toast-body d-flex align-items-start gap-2">'
+        . '<i class="bi ' . $icon . ' fs-5 text-' . $type . '"></i>'
+        . '<div class="flex-grow-1">' . e($flash['message']) . '</div>'
+        . '</div>'
+        . '<button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Đóng"></button>'
+        . '</div>'
+        . '<div class="toast-progress toast-progress-' . $type . '"></div>'
+        . '</div>'
         . '</div>';
+}
+
+/**
+ * Gom các lỗi validate thành 1 thông báo toast.
+ */
+function renderErrorToast(array $errors): void
+{
+    if (!$errors) {
+        return;
+    }
+    renderFlash([
+        'type'    => 'danger',
+        'message' => implode(' ', $errors),
+    ]);
 }
 
 // ===================== CSRF =====================

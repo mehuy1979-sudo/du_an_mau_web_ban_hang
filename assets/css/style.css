@@ -71,3 +71,77 @@ body {
     border-top-left-radius: var(--bs-card-inner-border-radius);
     border-top-right-radius: var(--bs-card-inner-border-radius);
 }
+
+/* Toast popup thông báo */
+.toast-container {
+    width: min(380px, calc(100vw - 1.5rem));
+    pointer-events: none;
+}
+
+.toast-container .app-toast {
+    pointer-events: auto;
+    position: relative;
+    overflow: hidden;
+    background: #fff;
+    border-left: 4px solid #0dcaf0;
+    animation: toastSlideIn .25s ease-out;
+}
+
+.toast-container .toast-type-success {
+    border-left-color: #198754;
+}
+
+.toast-container .toast-type-danger {
+    border-left-color: #dc3545;
+}
+
+.toast-container .toast-type-warning {
+    border-left-color: #ffc107;
+}
+
+/* Thanh tiến trình chạy 10s khớp data-bs-delay */
+.toast-progress {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 3px;
+    width: 100%;
+    background-color: #0dcaf0;
+    transform-origin: left;
+    animation: toastProgress 10s linear forwards;
+}
+
+.toast-progress-success {
+    background-color: #198754;
+}
+
+.toast-progress-danger {
+    background-color: #dc3545;
+}
+
+.toast-progress-warning {
+    background-color: #ffc107;
+}
+
+@keyframes toastProgress {
+    from { transform: scaleX(1); }
+    to   { transform: scaleX(0); }
+}
+
+@keyframes toastSlideIn {
+    from {
+        opacity: 0;
+        transform: translateX(100%);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast-container .app-toast,
+    .toast-progress {
+        animation: none;
+    }
+}
