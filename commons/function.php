@@ -138,8 +138,9 @@ function renderFlash(?array $flash = null): void
     ];
     $icon = $icons[$type];
 
-    // Toast popup tự ẩn sau 10 giây (data-bs-delay), hiển thị góc trên bên phải
-    echo '<div class="toast-container position-fixed top-0 end-0 p-3" style="z-index: 1090;">'
+    // Toast popup tự ẩn sau 10 giây (data-bs-delay), hiển thị bên phải,
+    // below navbar (vị trí top do CSS/JS tính theo chiều cao thanh menu)
+    echo '<div class="toast-container app-toast-container position-fixed end-0 p-3" style="z-index: 1090;">'
         . '<div class="toast app-toast toast-type-' . $type . ' border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true"'
         . ' data-bs-delay="10000" data-bs-autohide="true">'
         . '<div class="d-flex">'

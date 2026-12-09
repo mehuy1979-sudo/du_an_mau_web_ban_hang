@@ -78,6 +78,14 @@ body {
     pointer-events: none;
 }
 
+/* Đặt toast bên dưới thanh menu, không đè lên navbar */
+.app-toast-container {
+    top: var(--toast-top, 76px);
+    max-height: calc(100vh - var(--toast-top, 76px) - 1rem);
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
 .toast-container .app-toast {
     pointer-events: auto;
     position: relative;

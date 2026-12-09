@@ -3,6 +3,19 @@
 document.addEventListener('DOMContentLoaded', function () {
     const LIFETIME = 10000;
 
+    // Đặt toast ngay dưới thanh menu để không đè lên navbar
+    const positionToasts = function () {
+        const navbar = document.querySelector('nav.navbar');
+        const offset = navbar ? navbar.getBoundingClientRect().bottom : 0;
+        // Khi cuộn trang, navbar có thể ra khỏi màn hình -> không để toast âm
+        const top = Math.max(offset + 12, 12);
+        document.documentElement.style.setProperty('--toast-top', top + 'px');
+    };
+
+    positionToasts();
+    window.addEventListener('resize', positionToasts);
+    window.addEventListener('scroll', positionToasts);
+
     document.querySelectorAll('.app-toast').forEach(function (el) {
         const text = el.getAttribute('data-bs-delay');
         const lifetime = text ? parseInt(text, 10) : LIFETIME;
@@ -59,7 +72,11 @@ document.addEventListener('DOMContentLoaded', function () {
         el.addEventListener('hidden.bs.toast', function () {
             clearTimeout(timer);
             const container = el.closest('.toast-container');
-            if (container && container.querySelectorAll('.app-toast').length <= 1) {
+            if (!container) {
+                return;
+            }
+            el.remove();
+            if (!container.querySelector('.app-toast')) {
                 container.remove();
             }
         });
