@@ -10,6 +10,7 @@ startSession();
 // Require toàn bộ file Controllers
 require_once './controllers/ProductController.php';
 require_once './controllers/AuthController.php';
+require_once './controllers/ProfileController.php';
 
 // Require toàn bộ file Models
 require_once './models/ProductModel.php';
@@ -37,4 +38,9 @@ match ($act) {
     // Sản phẩm (public)
     'san-pham'              => (new ProductController())->Products(),
     'san-pham-chi-tiet'     => (new ProductController())->Detail(),
+
+    // Hồ sơ cá nhân (yêu cầu đăng nhập)
+    'thong-tin'                 => (new ProfileController())->index(),
+    'thong-tin-cap-nhat'        => (new ProfileController())->update(),
+    'thong-tin-doi-mat-khau'    => (new ProfileController())->changePassword(),
 };

@@ -845,6 +845,7 @@ a:hover { color: var(--brass-deep); }
     object-fit: cover;
 }
 
+
 /* ---------------------------------------------------------------- promise band */
 .promise-band {
     position: relative;
@@ -1063,6 +1064,125 @@ a:hover { color: var(--brass-deep); }
 
 .auth-switch a { text-decoration: underline; text-underline-offset: 3px; }
 
+/* ---------------------------------------------------------------- profile */
+.profile-card {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: 2rem 1.6rem;
+    text-align: center;
+    position: sticky;
+    top: 100px;
+}
+
+.profile-avatar {
+    width: 5.5rem;
+    height: 5.5rem;
+    margin: 0 auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    color: var(--jade-deep);
+    background:
+        radial-gradient(circle at 35% 25%, #fff 0%, transparent 55%),
+        linear-gradient(150deg, var(--jade-soft), #cfe8dc);
+    border: 1px solid rgba(31, 122, 92, .2);
+}
+
+.profile-name {
+    font-size: 1.6rem;
+    margin-bottom: .15rem;
+}
+
+.profile-email {
+    font-size: .85rem;
+    color: var(--ink-muted);
+    margin-bottom: .25rem;
+    word-break: break-all;
+}
+
+.profile-since {
+    font-size: .68rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--coral);
+    margin-bottom: 0;
+}
+
+.profile-facts {
+    margin: 1.5rem 0 0;
+    padding-top: 1.25rem;
+    border-top: 1px dashed var(--line);
+    text-align: left;
+}
+
+.profile-facts div + div { margin-top: .85rem; }
+
+.profile-facts dt {
+    font-size: .64rem;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    font-weight: 400;
+    margin-bottom: .15rem;
+}
+
+.profile-facts dd {
+    margin: 0;
+    font-size: .88rem;
+    color: var(--ink);
+}
+
+.profile-panel {
+    border: 1px solid var(--line);
+    background: var(--surface);
+    padding: clamp(1.5rem, 4vw, 2.25rem);
+    border-top: 3px solid var(--jade);
+}
+
+.profile-panel + .profile-panel {
+    margin-top: 1.5rem;
+    border-top-color: var(--coral);
+}
+
+.profile-panel-title {
+    font-size: 1.45rem;
+    margin-bottom: .25rem;
+}
+
+.profile-panel-sub {
+    font-size: .82rem;
+    color: var(--ink-muted);
+    margin-bottom: 1.5rem;
+}
+
+.form-hint {
+    margin-top: .4rem;
+    font-size: .74rem;
+    color: var(--ink-muted);
+}
+
+.form-control:disabled {
+    background: var(--paper-deep);
+    color: var(--ink-muted);
+    opacity: 1;
+}
+
+.form-errors {
+    display: flex;
+    gap: .65rem;
+    align-items: flex-start;
+    margin-bottom: 1.5rem;
+    padding: .85rem 1rem;
+    font-size: .85rem;
+    color: #a8402c;
+    background: var(--coral-soft);
+    border-left: 3px solid var(--coral);
+}
+
+
 /* ---------------------------------------------------------------- footer */
 .site-footer {
     background: linear-gradient(180deg, #0e3a2c 0%, #0a2c21 100%);
@@ -1214,6 +1334,7 @@ a:hover { color: var(--brass-deep); }
     from { opacity: 0; transform: translateX(100%); }
     to   { opacity: 1; transform: translateX(0); }
 }
+
 
 /* ---------------------------------------------------------------- responsive */
 @media (max-width: 991.98px) {
