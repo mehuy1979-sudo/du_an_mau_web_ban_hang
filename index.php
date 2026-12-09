@@ -20,6 +20,7 @@ require_once './models/UserModel.php';
 require_once './models/CategoryModel.php';
 require_once './models/ReviewModel.php';
 require_once './models/CartModel.php';
+require_once './models/OrderModel.php';
 
 // Route
 $act = $_GET['act'] ?? '/';
@@ -55,4 +56,5 @@ match ($act) {
 
     // Đặt hàng (yêu cầu đăng nhập)
     'thanh-toan'            => (new OrderController())->checkout(),
+    'dang-dat-hang'         => (new OrderController())->place(),
 };
