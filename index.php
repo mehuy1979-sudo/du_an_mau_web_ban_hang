@@ -14,6 +14,7 @@ require_once './controllers/AuthController.php';
 // Require toàn bộ file Models
 require_once './models/ProductModel.php';
 require_once './models/UserModel.php';
+require_once './models/CategoryModel.php';
 
 // Route
 $act = $_GET['act'] ?? '/';
