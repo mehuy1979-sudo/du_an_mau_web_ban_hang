@@ -15,6 +15,7 @@ require_once './controllers/AuthController.php';
 require_once './models/ProductModel.php';
 require_once './models/UserModel.php';
 require_once './models/CategoryModel.php';
+require_once './models/ReviewModel.php';
 
 // Route
 $act = $_GET['act'] ?? '/';
@@ -34,5 +35,6 @@ match ($act) {
     'dang-xuat'    => (new AuthController())->logout(),
 
     // Sản phẩm (public)
-    'san-pham'     => (new ProductController())->Products(),
+    'san-pham'              => (new ProductController())->Products(),
+    'san-pham-chi-tiet'     => (new ProductController())->Detail(),
 };

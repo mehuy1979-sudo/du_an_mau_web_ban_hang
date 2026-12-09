@@ -5,10 +5,13 @@ class ProductController
     public $modelProduct;
     public $modelCategory;
 
+    public $modelReview;
+
     public function __construct()
     {
         $this->modelProduct = new ProductModel();
         $this->modelCategory = new CategoryModel();
+        $this->modelReview = new ReviewModel();
     }
 
     public function Home()
@@ -45,5 +48,25 @@ class ProductController
         $categories = $this->modelCategory->getAll();
 
         require_once './views/product/list.php';
+    }
+
+    // Chi tiết sản phẩm
+    public function Detail()
+    {
+        $id = getInt('id', 0);
+        $product = $this->modelProduct->find($id);
+
+        if (!$product) {
+            http_response_code(404);
+            setFlash('danger', 'Sản phẩm không tồn tại hoặc đã ngừng bán.');
+            redirect('?act=san-pham');
+        }
+
+        $title = $product['name'];
+        $reviewSummary = $this->modelReview->getSummary($id);
+        $reviews = $this->modelReview->getByProduct($id);
+        $relatedProducts = $this->modelProduct->getRelated((int) $product['category_id'], $id, 4);
+
+        require_once './views/product/detail.php';
     }
 }

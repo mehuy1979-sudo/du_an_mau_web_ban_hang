@@ -53,6 +53,36 @@ class ProductModel
         return $stmt->fetchAll();
     }
 
+    // Chi tiết sản phẩm đang bán
+    public function find(int $id)
+    {
+        $sql = "SELECT p.*, c.name AS category_name
+                FROM products p
+                JOIN categories c ON c.id = p.category_id
+                WHERE p.id = :id AND p.status = 1
+                LIMIT 1";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        return $stmt->fetch();
+    }
+
+    // Sản phẩm cùng danh mục (trừ sản phẩm hiện tại)
+    public function getRelated(int $categoryId, int $excludeId, int $limit = 4): array
+    {
+        $sql = "SELECT p.*, c.name AS category_name
+                FROM products p
+                JOIN categories c ON c.id = p.category_id
+                WHERE p.status = 1 AND p.category_id = :category_id AND p.id <> :exclude_id
+                ORDER BY p.id DESC
+                LIMIT :limit";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindValue(':category_id', $categoryId, PDO::PARAM_INT);
+        $stmt->bindValue(':exclude_id', $excludeId, PDO::PARAM_INT);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
     /**
      * Xây dựng điều kiện WHERE chung cho danh sách sản phẩm.
      * @return array [string $where, array $params]
