@@ -4,6 +4,7 @@ $currentUser = currentUser();
 $currentAct = $_GET['act'] ?? '/';
 $isHome = $currentAct === '/' || $currentAct === '';
 $isProducts = in_array($currentAct, ['san-pham', 'san-pham-chi-tiet'], true);
+$isOrders = in_array($currentAct, ['don-hang', 'don-hang-chi-tiet'], true);
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -41,7 +42,7 @@ $isProducts = in_array($currentAct, ['san-pham', 'san-pham-chi-tiet'], true);
                     <a class="nav-link <?= $isProducts ? 'active' : '' ?>" href="<?= e(BASE_URL) ?>?act=san-pham">Bộ sưu tập</a>
                 </li>
                 <li class="nav-item">
-                    <a class="nav-link" href="<?= e(BASE_URL) ?>?act=don-hang">Đơn hàng</a>
+                    <a class="nav-link <?= $isOrders ? 'active' : '' ?>" href="<?= e(BASE_URL) ?>?act=don-hang">Đơn hàng</a>
                 </li>
             </ul>
 
