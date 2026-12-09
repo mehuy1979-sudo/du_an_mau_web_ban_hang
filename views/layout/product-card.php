@@ -3,52 +3,75 @@
  * Card hiển thị 1 sản phẩm.
  * Biến cần có: $product
  */
+$detailUrl = BASE_URL . '?act=san-pham-chi-tiet&id=' . (int) $product['id'];
+$hasImage = !empty($product['image']) && file_exists(PATH_ROOT . $product['image']);
+$inStock = (int) $product['stock'] > 0;
+
+// Tông màu "dung dịch" cho minh hoạ chai nước hoa (theo nhóm hương)
+$liquidTones = [
+    1 => '#b08d57', // nam — hổ phách
+    2 => '#b9808a', // nữ — hồng khô
+    3 => '#8b9a7f', // unisex — xô thơm
+];
+$liquid = $liquidTones[(int) $product['category_id']] ?? '#a89a83';
 ?>
-<div class="col-6 col-md-4 col-lg-3">
-    <div class="card h-100 border-0 shadow-sm product-card">
-        <div class="card-img-wrap">
-            <a href="<?= e(BASE_URL) ?>?act=san-pham-chi-tiet&id=<?= (int) $product['id'] ?>">
-                <?php if (!empty($product['image']) && file_exists(PATH_ROOT . $product['image'])): ?>
-                    <img src="<?= e(BASE_URL . $product['image']) ?>" class="w-100 product-thumb" alt="<?= e($product['name']) ?>">
+<div class="col-6 col-lg-3 col-md-4">
+    <article class="product-card">
+        <div class="product-media">
+            <?php if (!$inStock): ?>
+                <span class="product-flag is-out">Hết hàng</span>
+            <?php endif; ?>
+
+            <a href="<?= e($detailUrl) ?>" aria-label="Xem <?= e($product['name']) ?>">
+                <?php if ($hasImage): ?>
+                    <img src="<?= e(BASE_URL . $product['image']) ?>" alt="<?= e($product['name']) ?>" loading="lazy">
                 <?php else: ?>
-                    <div class="product-thumb-placeholder"><i class="bi bi-droplet-half"></i></div>
+                    <span class="product-placeholder" style="--liquid: <?= e($liquid) ?>;" aria-hidden="true">
+                        <span class="flacon">
+                            <span class="flacon-cap"></span>
+                            <span class="flacon-neck"></span>
+                            <span class="flacon-body"></span>
+                        </span>
+                    </span>
                 <?php endif; ?>
             </a>
-        </div>
-        <div class="card-body d-flex flex-column">
-            <div class="text-muted small mb-1"><?= e($product['brand']) ?></div>
-            <h6 class="card-title mb-2">
-                <a class="text-dark text-decoration-none" href="<?= e(BASE_URL) ?>?act=san-pham-chi-tiet&id=<?= (int) $product['id'] ?>">
-                    <?= e($product['name']) ?>
-                </a>
-            </h6>
-            <div class="mb-2 small text-secondary">
-                <i class="bi bi-droplet"></i> <?= (int) $product['volume_ml'] ?> ml
-                <span class="mx-1">|</span>
-                <?= e($product['category_name'] ?? '') ?>
+
+            <div class="product-hover">
+                <a href="<?= e($detailUrl) ?>" class="btn btn-light btn-sm">Xem chi tiết</a>
             </div>
+        </div>
+
+        <div class="product-info">
+            <div class="product-brand"><?= e($product['brand']) ?></div>
+            <h3 class="product-name">
+                <a href="<?= e($detailUrl) ?>"><?= e($product['name']) ?></a>
+            </h3>
+            <div class="product-note">
+                <?= (int) $product['volume_ml'] ?> ml &middot; <?= e($product['category_name'] ?? '') ?>
+            </div>
+
             <?php if (!empty($product['avg_rating'])): ?>
-                <div class="mb-2 small text-warning">
+                <div class="stars mb-2">
                     <?php
                     $starCount = (int) round((float) $product['avg_rating']);
                     for ($i = 1; $i <= 5; $i++) {
-                        echo $i <= $starCount ? '<i class="bi bi-star-fill"></i>' : '<i class="bi bi-star"></i>';
+                        echo $i <= $starCount
+                            ? '<i class="bi bi-star-fill"></i>'
+                            : '<i class="bi bi-star empty"></i>';
                     }
                     ?>
-                    <span class="text-muted">(<?= (int) $product['review_count'] ?>)</span>
+                    <span class="text-muted ms-1">(<?= (int) $product['review_count'] ?>)</span>
                 </div>
             <?php endif; ?>
-            <div class="mt-auto d-flex justify-content-between align-items-center">
+
+            <div class="product-bottom">
                 <span class="price-text"><?= formatPrice($product['price']) ?></span>
-                <?php if ((int) $product['stock'] > 0): ?>
-                    <a href="<?= e(BASE_URL) ?>?act=san-pham-chi-tiet&id=<?= (int) $product['id'] ?>"
-                       class="btn btn-sm btn-outline-dark">
-                        <i class="bi bi-eye"></i>
-                    </a>
+                <?php if ($inStock): ?>
+                    <a href="<?= e($detailUrl) ?>" class="small text-decoration-underline">Chọn</a>
                 <?php else: ?>
-                    <span class="badge bg-secondary">Hết hàng</span>
+                    <span class="small text-muted">Tạm hết</span>
                 <?php endif; ?>
             </div>
         </div>
-    </div>
+    </article>
 </div>

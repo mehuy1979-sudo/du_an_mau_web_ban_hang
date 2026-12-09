@@ -3,18 +3,16 @@
 document.addEventListener('DOMContentLoaded', function () {
     const LIFETIME = 10000;
 
-    // Đặt toast ngay dưới thanh menu để không đè lên navbar
+    // Đặt toast ngay dưới thanh menu (navbar sticky) để không đè lên
     const positionToasts = function () {
         const navbar = document.querySelector('nav.navbar');
-        const offset = navbar ? navbar.getBoundingClientRect().bottom : 0;
-        // Khi cuộn trang, navbar có thể ra khỏi màn hình -> không để toast âm
+        const offset = navbar ? navbar.getBoundingClientRect().height : 0;
         const top = Math.max(offset + 12, 12);
         document.documentElement.style.setProperty('--toast-top', top + 'px');
     };
 
     positionToasts();
     window.addEventListener('resize', positionToasts);
-    window.addEventListener('scroll', positionToasts);
 
     document.querySelectorAll('.app-toast').forEach(function (el) {
         const text = el.getAttribute('data-bs-delay');

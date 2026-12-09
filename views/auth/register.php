@@ -2,45 +2,54 @@
 $title = $title ?? 'Đăng ký';
 require './views/layout/header.php';
 ?>
-<div class="row justify-content-center">
-    <div class="col-md-7 col-lg-6">
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-                <h3 class="text-center mb-4">Đăng ký tài khoản</h3>
-
-                <?php renderErrorToast($errors ?? []); ?>
-
-                <form action="<?= e(BASE_URL) ?>?act=dang-ky-post" method="post" novalidate>
-                    <?= csrfField() ?>
-                    <div class="mb-3">
-                        <label class="form-label">Họ tên</label>
-                        <input type="text" name="name" class="form-control" required
-                               value="<?= e($_POST['name'] ?? '') ?>">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email" class="form-control" required
-                               value="<?= e($_POST['email'] ?? '') ?>">
-                    </div>
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Mật khẩu</label>
-                            <input type="password" name="password" class="form-control" required>
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label">Xác nhận mật khẩu</label>
-                            <input type="password" name="password_confirm" class="form-control" required>
-                        </div>
-                    </div>
-                    <button type="submit" class="btn btn-dark w-100">Đăng ký</button>
-                </form>
-
-                <p class="text-center mt-3 mb-0 small">
-                    Đã có tài khoản?
-                    <a href="<?= e(BASE_URL) ?>?act=dang-nhap">Đăng nhập</a>
-                </p>
-            </div>
+<div class="auth-wrap my-5">
+    <aside class="auth-aside">
+        <span class="eyebrow">Thành viên mới</span>
+        <div>
+            <h2>Một tài khoản,<br>một mùi hương<br>để nhớ.</h2>
+            <p class="mt-3 mb-0">
+                Tạo tài khoản miễn phí để đặt hàng nhanh hơn, xem lại lịch sử đơn
+                và nhận ưu đãi dành riêng cho thành viên.
+            </p>
         </div>
+        <p class="mb-0" style="font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; opacity: .5;">
+            Miễn phí · Không spam
+        </p>
+    </aside>
+
+    <div class="auth-body">
+        <h1>Đăng ký</h1>
+
+        <form action="<?= e(BASE_URL) ?>?act=dang-ky-post" method="post" novalidate>
+            <?= csrfField() ?>
+            <div class="mb-3">
+                <label class="form-label" for="regName">Họ tên</label>
+                <input type="text" id="regName" name="name" class="form-control" required
+                       autocomplete="name" value="<?= e($_POST['name'] ?? '') ?>">
+            </div>
+            <div class="mb-3">
+                <label class="form-label" for="regEmail">Email</label>
+                <input type="email" id="regEmail" name="email" class="form-control" required
+                       autocomplete="email" value="<?= e($_POST['email'] ?? '') ?>">
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="regPassword">Mật khẩu</label>
+                    <input type="password" id="regPassword" name="password" class="form-control" required
+                           autocomplete="new-password">
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label class="form-label" for="regPasswordConfirm">Xác nhận</label>
+                    <input type="password" id="regPasswordConfirm" name="password_confirm" class="form-control" required
+                           autocomplete="new-password">
+                </div>
+            </div>
+            <button type="submit" class="btn btn-dark w-100 mt-2">Tạo tài khoản</button>
+        </form>
+
+        <p class="auth-switch mb-0">
+            Đã có tài khoản? <a href="<?= e(BASE_URL) ?>?act=dang-nhap">Đăng nhập</a>
+        </p>
     </div>
 </div>
 <?php require './views/layout/footer.php'; ?>

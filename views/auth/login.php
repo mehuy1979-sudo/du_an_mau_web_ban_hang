@@ -2,34 +2,42 @@
 $title = $title ?? 'Đăng nhập';
 require './views/layout/header.php';
 ?>
-<div class="row justify-content-center">
-    <div class="col-md-6 col-lg-5">
-        <div class="card shadow-sm border-0">
-            <div class="card-body p-4">
-                <h3 class="text-center mb-4">Đăng nhập</h3>
-
-                <?php renderErrorToast($errors ?? []); ?>
-
-                <form action="<?= e(BASE_URL) ?>?act=dang-nhap-post" method="post" novalidate>
-                    <?= csrfField() ?>
-                    <div class="mb-3">
-                        <label class="form-label">Email</label>
-                        <input type="email" name="email" class="form-control" required
-                               value="<?= e($_POST['email'] ?? '') ?>">
-                    </div>
-                    <div class="mb-3">
-                        <label class="form-label">Mật khẩu</label>
-                        <input type="password" name="password" class="form-control" required>
-                    </div>
-                    <button type="submit" class="btn btn-dark w-100">Đăng nhập</button>
-                </form>
-
-                <p class="text-center mt-3 mb-0 small">
-                    Chưa có tài khoản?
-                    <a href="<?= e(BASE_URL) ?>?act=dang-ky">Đăng ký ngay</a>
-                </p>
-            </div>
+<div class="auth-wrap my-5">
+    <aside class="auth-aside">
+        <span class="eyebrow">Perfume Shop</span>
+        <div>
+            <h2>Khám phá<br>hương thơm<br>của riêng mình.</h2>
+            <p class="mt-3 mb-0">
+                Đăng nhập để theo dõi đơn hàng, lưu sản phẩm yêu thích và nhận gợi ý
+                mùi hương phù hợp.
+            </p>
         </div>
+        <p class="mb-0" style="font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; opacity: .5;">
+            Chính hãng · COD · Toàn quốc
+        </p>
+    </aside>
+
+    <div class="auth-body">
+        <h1>Đăng nhập</h1>
+
+        <form action="<?= e(BASE_URL) ?>?act=dang-nhap-post" method="post" novalidate>
+            <?= csrfField() ?>
+            <div class="mb-3">
+                <label class="form-label" for="loginEmail">Email</label>
+                <input type="email" id="loginEmail" name="email" class="form-control" required
+                       autocomplete="email" value="<?= e($_POST['email'] ?? '') ?>">
+            </div>
+            <div class="mb-4">
+                <label class="form-label" for="loginPassword">Mật khẩu</label>
+                <input type="password" id="loginPassword" name="password" class="form-control" required
+                       autocomplete="current-password">
+            </div>
+            <button type="submit" class="btn btn-dark w-100">Đăng nhập</button>
+        </form>
+
+        <p class="auth-switch mb-0">
+            Chưa có tài khoản? <a href="<?= e(BASE_URL) ?>?act=dang-ky">Đăng ký ngay</a>
+        </p>
     </div>
 </div>
 <?php require './views/layout/footer.php'; ?>

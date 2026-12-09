@@ -1,47 +1,64 @@
 <?php
 startSession();
 $currentUser = currentUser();
+$currentAct = $_GET['act'] ?? '/';
+$isHome = $currentAct === '/' || $currentAct === '';
+$isProducts = in_array($currentAct, ['san-pham', 'san-pham-chi-tiet'], true);
 ?>
 <!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= e($title ?? 'Nước Hoa Chính Hãng') ?></title>
+    <title><?= e(isset($title) ? $title . ' — Perfume Shop' : 'Perfume Shop — Nước hoa chính hãng') ?></title>
+    <meta name="description" content="Perfume Shop — tuyển chọn nước hoa chính hãng từ những nhà nước hoa lâu đời. Thanh toán khi nhận hàng trên toàn quốc.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="<?= e(BASE_URL) ?>assets/css/style.css" rel="stylesheet">
 </head>
-<body class="d-flex flex-column min-vh-100 bg-light">
+<body class="d-flex flex-column min-vh-100">
 
-<nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
+<nav class="navbar navbar-expand-lg site-nav">
     <div class="container">
-        <a class="navbar-brand fw-bold" href="<?= e(BASE_URL) ?>?act=/">
-            <i class="bi bi-droplet-half"></i> Perfume Shop
+        <a class="navbar-brand" href="<?= e(BASE_URL) ?>?act=/">
+            Perfume Shop <span class="brand-mark">Est. 2026</span>
         </a>
-        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                aria-controls="mainNav" aria-expanded="false" aria-label="Mở menu">
             <span class="navbar-toggler-icon"></span>
         </button>
+
         <div class="collapse navbar-collapse" id="mainNav">
-            <ul class="navbar-nav me-auto">
-                <li class="nav-item"><a class="nav-link" href="<?= e(BASE_URL) ?>?act=/">Trang chủ</a></li>
-                <li class="nav-item"><a class="nav-link" href="<?= e(BASE_URL) ?>?act=san-pham">Sản phẩm</a></li>
+            <ul class="navbar-nav me-lg-4 ms-lg-4">
+                <li class="nav-item">
+                    <a class="nav-link <?= $isHome ? 'active' : '' ?>" href="<?= e(BASE_URL) ?>?act=/">Trang chủ</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link <?= $isProducts ? 'active' : '' ?>" href="<?= e(BASE_URL) ?>?act=san-pham">Bộ sưu tập</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link" href="<?= e(BASE_URL) ?>?act=don-hang">Đơn hàng</a>
+                </li>
             </ul>
 
-            <form class="d-flex me-lg-3 my-2 my-lg-0" role="search" action="<?= e(BASE_URL) ?>" method="get">
+            <form class="nav-search ms-lg-auto me-lg-4 my-2 my-lg-0" role="search" action="<?= e(BASE_URL) ?>" method="get">
                 <input type="hidden" name="act" value="san-pham">
-                <div class="input-group input-group-sm">
-                    <input class="form-control" type="search" name="keyword"
-                           placeholder="Tìm nước hoa, thương hiệu..." value="<?= e($_GET['keyword'] ?? '') ?>">
-                    <button class="btn btn-outline-light" type="submit"><i class="bi bi-search"></i></button>
-                </div>
+                <label class="visually-hidden" for="navKeyword">Tìm sản phẩm</label>
+                <input id="navKeyword" type="search" name="keyword"
+                       placeholder="Tìm theo tên hoặc thương hiệu"
+                       value="<?= e($_GET['keyword'] ?? '') ?>">
+                <button type="submit" aria-label="Tìm kiếm"><i class="bi bi-search"></i></button>
             </form>
 
             <ul class="navbar-nav align-items-lg-center">
                 <?php if ($currentUser): ?>
                     <li class="nav-item dropdown">
-                        <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">
-                            <i class="bi bi-person-circle"></i> <?= e($currentUser['name']) ?>
+                        <a class="nav-link nav-account dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <?= e($currentUser['name']) ?>
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="<?= e(BASE_URL) ?>?act=thong-tin">Thông tin cá nhân</a></li>
@@ -56,8 +73,10 @@ $currentUser = currentUser();
                         </ul>
                     </li>
                 <?php else: ?>
-                    <li class="nav-item"><a class="nav-link" href="<?= e(BASE_URL) ?>?act=dang-nhap">Đăng nhập</a></li>
-                    <li class="nav-item"><a class="nav-link" href="<?= e(BASE_URL) ?>?act=dang-ky">Đăng ký</a></li>
+                    <li class="nav-item"><a class="nav-link nav-account" href="<?= e(BASE_URL) ?>?act=dang-nhap">Đăng nhập</a></li>
+                    <li class="nav-item ms-lg-2 mt-1 mt-lg-0">
+                        <a class="btn btn-dark btn-sm w-100" href="<?= e(BASE_URL) ?>?act=dang-ky">Đăng ký</a>
+                    </li>
                 <?php endif; ?>
             </ul>
         </div>
@@ -66,4 +85,4 @@ $currentUser = currentUser();
 
 <main class="flex-grow-1">
     <?php renderFlash(); ?>
-    <div class="container py-4">
+    <div class="container">
