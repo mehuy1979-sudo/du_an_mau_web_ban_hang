@@ -60,6 +60,35 @@ class CartModel
         ]);
     }
 
+    public function updateQuantity(int $userId, int $productId, int $quantity): bool
+    {
+        $sql = "UPDATE cart_items SET quantity = :quantity
+                WHERE user_id = :user_id AND product_id = :product_id";
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([
+            ':quantity'   => $quantity,
+            ':user_id'    => $userId,
+            ':product_id' => $productId,
+        ]);
+    }
+
+    public function remove(int $userId, int $productId): bool
+    {
+        $sql = "DELETE FROM cart_items WHERE user_id = :user_id AND product_id = :product_id";
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([
+            ':user_id'    => $userId,
+            ':product_id' => $productId,
+        ]);
+    }
+
+    public function clear(int $userId): bool
+    {
+        $sql = "DELETE FROM cart_items WHERE user_id = :user_id";
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([':user_id' => $userId]);
+    }
+
     // Tổng số lượng (cộng dồn quantity) để hiển thị trên navbar
     public function count(int $userId): int
     {

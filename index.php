@@ -49,4 +49,6 @@ match ($act) {
     // Giỏ hàng (yêu cầu đăng nhập)
     'gio-hang'              => (new CartController())->index(),
     'gio-hang-them'         => (new CartController())->add(),
+    'gio-hang-cap-nhat'     => (new CartController())->update(),
+    'gio-hang-xoa'          => (new CartController())->remove(),
 };

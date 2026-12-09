@@ -2,6 +2,12 @@
 $title = $title ?? 'Giỏ hàng';
 $cartCount = $cartCount ?? 0;
 $total = $total ?? 0;
+$hasInvalid = false;
+foreach ($items as $item) {
+    if ((int) $item['status'] !== 1) {
+        $hasInvalid = true;
+    }
+}
 require './views/layout/header.php';
 ?>
 
@@ -52,10 +58,26 @@ require './views/layout/header.php';
                                     · <span class="text-danger">Ngừng bán</span>
                                 <?php endif; ?>
                             </p>
+
+                            <?php if ($isAvailable): ?>
+                                <form class="cart-qty" action="<?= e(BASE_URL) ?>?act=gio-hang-cap-nhat" method="post">
+                                    <?= csrfField() ?>
+                                    <input type="hidden" name="product_id" value="<?= (int) $item['product_id'] ?>">
+                                    <label class="visually-hidden" for="qty<?= (int) $item['product_id'] ?>">Số lượng</label>
+                                    <input id="qty<?= (int) $item['product_id'] ?>" type="number" name="quantity"
+                                           value="<?= (int) $item['quantity'] ?>" min="1" max="<?= (int) $item['stock'] ?>">
+                                    <button type="submit" class="cart-link">Cập nhật</button>
+                                </form>
+                            <?php endif; ?>
                         </div>
 
                         <div class="cart-side">
                             <span class="cart-line-total"><?= formatPrice($lineTotal) ?></span>
+                            <form action="<?= e(BASE_URL) ?>?act=gio-hang-xoa" method="post">
+                                <?= csrfField() ?>
+                                <input type="hidden" name="product_id" value="<?= (int) $item['product_id'] ?>">
+                                <button type="submit" class="cart-link is-danger">Xóa</button>
+                            </form>
                         </div>
                     </div>
                 <?php endforeach; ?>
@@ -87,9 +109,9 @@ require './views/layout/header.php';
                     <strong><?= formatPrice($total) ?></strong>
                 </div>
 
-                <a href="<?= e(BASE_URL) ?>?act=gio-hang"
-                   class="btn btn-dark w-100 mt-4">
-                    Xem giỏ hàng
+                <a href="<?= e(BASE_URL) ?>?act=thanh-toan"
+                   class="btn btn-dark w-100 mt-4 <?= $hasInvalid ? 'disabled pe-none' : '' ?>">
+                    Thanh toán
                 </a>
                 <p class="cart-note">Thanh toán khi nhận hàng (COD) — kiểm tra trước khi trả tiền.</p>
             </div>
