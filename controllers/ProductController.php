@@ -19,4 +19,19 @@ class ProductController
         $featuredProducts = $this->modelProduct->getFeaturedProducts(4);
         require_once './views/trangchu.php';
     }
+
+    // Danh sách sản phẩm có phân trang
+    public function Products()
+    {
+        $title = 'Sản phẩm';
+        $perPage = 12;
+
+        $total = $this->modelProduct->countProducts();
+        $pagination = paginate($total, $perPage, getInt('page', 1));
+
+        $products = $this->modelProduct->getProductsPaginated($pagination['per_page'], $pagination['offset']);
+        $categories = $this->modelCategory->getAll();
+
+        require_once './views/product/list.php';
+    }
 }

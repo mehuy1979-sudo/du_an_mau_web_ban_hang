@@ -32,4 +32,7 @@ match ($act) {
     'dang-nhap'    => (new AuthController())->loginForm(),
     'dang-nhap-post' => (new AuthController())->login(),
     'dang-xuat'    => (new AuthController())->logout(),
+
+    // Sản phẩm (public)
+    'san-pham'     => (new ProductController())->Products(),
 };

@@ -52,4 +52,27 @@ class ProductModel
         $stmt->execute();
         return $stmt->fetchAll();
     }
+
+    // Danh sách sản phẩm có phân trang
+    public function getProductsPaginated(int $limit, int $offset)
+    {
+        $sql = "SELECT p.*, c.name AS category_name
+                FROM products p
+                JOIN categories c ON c.id = p.category_id
+                WHERE p.status = 1
+                ORDER BY p.id DESC
+                LIMIT :limit OFFSET :offset";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    // Đếm tổng số sản phẩm đang bán
+    public function countProducts(): int
+    {
+        $sql = "SELECT COUNT(*) FROM products WHERE status = 1";
+        return (int) $this->conn->query($sql)->fetchColumn();
+    }
 }
