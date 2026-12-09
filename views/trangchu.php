@@ -1,12 +1,11 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
-</head>
-<body>
-    <h1><?php echo $title; ?></h1>
-    <h2><?php echo $thoiTiet; ?></h2>
-</body>
-</html>
+<?php
+$title = $title ?? 'Nước Hoa Chính Hãng';
+require_once './views/layout/header.php';
+?>
+
+<div class="hero-banner p-5 text-center">
+    <h1 class="display-5"><?= e($title) ?></h1>
+    <p class="lead mb-0">Hương thơm đẳng cấp cho phong cách của bạn.</p>
+</div>
+
+<?php require_once './views/layout/footer.php'; ?>

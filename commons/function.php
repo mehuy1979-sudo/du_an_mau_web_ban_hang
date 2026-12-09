@@ -8,7 +8,7 @@ function connectDB() {
     $dbname = DB_NAME;
 
     try {
-        $conn = new PDO("mysql:host=$host;port=$port;dbname=$dbname", DB_USERNAME, DB_PASSWORD);
+        $conn = new PDO("mysql:host=$host;port=$port;dbname=$dbname;charset=utf8mb4", DB_USERNAME, DB_PASSWORD);
 
         // cài đặt chế độ báo lỗi là xử lý ngoại lệ
         $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
@@ -18,26 +18,231 @@ function connectDB() {
     
         return $conn;
     } catch (PDOException $e) {
-        echo ("Connection failed: " . $e->getMessage());
+        die("Connection failed: " . $e->getMessage());
     }
 }
 
 function uploadFile($file, $folderSave){
-    $file_upload = $file;
-    $pathStorage = $folderSave . rand(10000, 99999) . $file_upload['name'];
+    if (!isset($file['tmp_name']) || $file['error'] !== UPLOAD_ERR_OK) {
+        return null;
+    }
 
-    $tmp_file = $file_upload['tmp_name'];
-    $pathSave = PATH_ROOT . $pathStorage; // Đường dãn tuyệt đối của file
+    $extension = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+    $allow = ['jpg', 'jpeg', 'png', 'gif', 'webp'];
+    if (!in_array($extension, $allow)) {
+        return null;
+    }
 
-    if (move_uploaded_file($tmp_file, $pathSave)) {
+    $fileName = uniqid() . '.' . $extension;
+    $pathStorage = $folderSave . $fileName;
+    $pathSave = PATH_ROOT . $pathStorage; // Đường dẫn tuyệt đối của file
+
+    if (move_uploaded_file($file['tmp_name'], $pathSave)) {
         return $pathStorage;
     }
     return null;
 }
 
 function deleteFile($file){
+    if (empty($file)) {
+        return;
+    }
     $pathDelete = PATH_ROOT . $file;
     if (file_exists($pathDelete)) {
         unlink($pathDelete); // Hàm unlink dùng để xóa file
     }
+}
+
+// ===================== SESSION / AUTH =====================
+
+function startSession(): void
+{
+    if (session_status() === PHP_SESSION_NONE) {
+        session_start();
+    }
+}
+
+// Người dùng đã đăng nhập chưa
+function isLoggedIn(): bool
+{
+    startSession();
+    return isset($_SESSION['user']);
+}
+
+function currentUser(): ?array
+{
+    startSession();
+    return $_SESSION['user'] ?? null;
+}
+
+// Bắt buộc đăng nhập mới được truy cập
+function requireLogin(): void
+{
+    if (!isLoggedIn()) {
+        setFlash('error', 'Vui lòng đăng nhập để tiếp tục.');
+        redirect('?act=dang-nhap');
+    }
+}
+
+// Bắt buộc quyền admin
+function requireAdmin(): void
+{
+    startSession();
+    if (!isset($_SESSION['admin'])) {
+        setFlash('error', 'Vui lòng đăng nhập bằng tài khoản quản trị.');
+        redirect('?act=admin-login');
+    }
+}
+
+// ===================== FLASH MESSAGE =====================
+
+function setFlash(string $type, string $message): void
+{
+    startSession();
+    $_SESSION['flash'] = ['type' => $type, 'message' => $message];
+}
+
+function getFlash(): ?array
+{
+    startSession();
+    if (isset($_SESSION['flash'])) {
+        $flash = $_SESSION['flash'];
+        unset($_SESSION['flash']);
+        return $flash;
+    }
+    return null;
+}
+
+function renderFlash(): void
+{
+    $flash = getFlash();
+    if (!$flash) {
+        return;
+    }
+    $type = in_array($flash['type'], ['success', 'danger', 'warning', 'info']) ? $flash['type'] : 'info';
+    echo '<div class="alert alert-' . $type . ' alert-dismissible fade show" role="alert">'
+        . e($flash['message'])
+        . '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>'
+        . '</div>';
+}
+
+// ===================== CSRF =====================
+
+function csrfToken(): string
+{
+    startSession();
+    if (empty($_SESSION['csrf_token'])) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf_token'];
+}
+
+function csrfField(): string
+{
+    return '<input type="hidden" name="csrf_token" value="' . csrfToken() . '">';
+}
+
+function verifyCsrf(): void
+{
+    startSession();
+    $token = $_POST['csrf_token'] ?? '';
+    if (!hash_equals($_SESSION['csrf_token'] ?? '', $token)) {
+        http_response_code(419);
+        die('Phiên làm việc đã hết hạn, vui lòng tải lại trang.');
+    }
+}
+
+// ===================== HELPERS =====================
+
+// Escape output chống XSS
+function e($value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
+}
+
+// Điều hướng
+function redirect(string $url): void
+{
+    header('Location: ' . $url);
+    exit;
+}
+
+// Tạo URL nội bộ kèm BASE_URL
+function url(string $path = ''): string
+{
+    return BASE_URL . ltrim($path, '/');
+}
+
+// Định dạng giá tiền VNĐ
+function formatPrice($price): string
+{
+    return number_format((float) $price, 0, ',', '.') . ' đ';
+}
+
+// Lấy tham số GET dạng số nguyên
+function getInt(string $key, int $default = 0): int
+{
+    return isset($_GET[$key]) ? (int) $_GET[$key] : $default;
+}
+
+// Lấy tham số GET đã trim
+function getString(string $key, string $default = ''): string
+{
+    return isset($_GET[$key]) ? trim((string) $_GET[$key]) : $default;
+}
+
+// Lấy tham số POST đã trim
+function postString(string $key, string $default = ''): string
+{
+    return isset($_POST[$key]) ? trim((string) $_POST[$key]) : $default;
+}
+
+// Phân trang: trả về cấu trúc thông tin phân trang
+function paginate(int $total, int $perPage, int $currentPage): array
+{
+    $perPage = max(1, $perPage);
+    $totalPages = max(1, (int) ceil($total / $perPage));
+    $currentPage = min(max(1, $currentPage), $totalPages);
+
+    return [
+        'total'        => $total,
+        'per_page'     => $perPage,
+        'current_page' => $currentPage,
+        'total_pages'  => $totalPages,
+        'offset'       => ($currentPage - 1) * $perPage,
+    ];
+}
+
+// Render thanh phân trang Bootstrap, giữ nguyên các query hiện tại
+function renderPagination(array $pagination, string $act): void
+{
+    if ($pagination['total_pages'] <= 1) {
+        return;
+    }
+
+    $query = $_GET;
+    $query['act'] = $act;
+
+    $link = function (int $page) use ($query) {
+        $query['page'] = $page;
+        return '?' . http_build_query($query);
+    };
+
+    echo '<nav><ul class="pagination justify-content-center">';
+
+    $current = $pagination['current_page'];
+    $total = $pagination['total_pages'];
+
+    echo '<li class="page-item ' . ($current <= 1 ? 'disabled' : '') . '">'
+        . '<a class="page-link" href="' . e($link(max(1, $current - 1))) . '">&laquo;</a></li>';
+
+    for ($i = max(1, $current - 2); $i <= min($total, $current + 2); $i++) {
+        echo '<li class="page-item ' . ($i === $current ? 'active' : '') . '">'
+            . '<a class="page-link" href="' . e($link($i)) . '">' . $i . '</a></li>';
+    }
+
+    echo '<li class="page-item ' . ($current >= $total ? 'disabled' : '') . '">'
+        . '<a class="page-link" href="' . e($link(min($total, $current + 1))) . '">&raquo;</a></li>';
+
+    echo '</ul></nav>';
 }

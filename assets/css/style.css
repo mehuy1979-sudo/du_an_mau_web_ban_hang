@@ -1,0 +1,73 @@
+/* Custom style cho Perfume Shop */
+
+body {
+    font-family: "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+.hero-banner {
+    background: linear-gradient(120deg, #1f1c2c 0%, #4a3b63 60%, #8e6c88 100%);
+    color: #fff;
+    border-radius: 1rem;
+}
+
+.hero-banner .display-5 {
+    font-weight: 700;
+    letter-spacing: 0.5px;
+}
+
+.category-card {
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.category-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .12) !important;
+}
+
+.product-card {
+    transition: transform .2s ease, box-shadow .2s ease;
+}
+
+.product-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 .5rem 1.5rem rgba(0, 0, 0, .12) !important;
+}
+
+.product-thumb {
+    height: 220px;
+    object-fit: cover;
+    background: #f1eef5;
+}
+
+.product-thumb-placeholder {
+    height: 220px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1eef5;
+    color: #b5a8c6;
+    font-size: 3rem;
+}
+
+.price-text {
+    color: #b3235b;
+    font-weight: 700;
+}
+
+.product-detail-img {
+    max-height: 480px;
+    object-fit: contain;
+    background: #f1eef5;
+    border-radius: .75rem;
+}
+
+.ratio-1x1 .product-thumb,
+.ratio-1x1 .product-thumb-placeholder {
+    height: 100%;
+}
+
+.card-img-wrap {
+    overflow: hidden;
+    border-top-left-radius: var(--bs-card-inner-border-radius);
+    border-top-right-radius: var(--bs-card-inner-border-radius);
+}

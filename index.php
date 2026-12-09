@@ -5,6 +5,8 @@
 require_once './commons/env.php'; // Khai báo biến môi trường
 require_once './commons/function.php'; // Hàm hỗ trợ
 
+startSession();
+
 // Require toàn bộ file Controllers
 require_once './controllers/ProductController.php';
 

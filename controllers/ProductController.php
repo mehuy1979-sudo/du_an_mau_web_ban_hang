@@ -1,5 +1,5 @@
 <?php
-// có class chứa các function thực thi xử lý logic 
+// Trang chủ: banner, danh mục, sản phẩm mới / nổi bật
 class ProductController
 {
     public $modelProduct;
@@ -11,8 +11,7 @@ class ProductController
 
     public function Home()
     {
-        $title = "Đây là trang chủ nhé hahaa";
-        $thoiTiet = "Hôm nay trời có vẻ là mưa";
+        $title = 'Nước Hoa Chính Hãng';
         require_once './views/trangchu.php';
     }
 }
