@@ -1,5 +1,5 @@
 <?php
-// Thao tác CSDL cho danh mục
+// Danh mục sản phẩm
 class CategoryModel
 {
     public $conn;
@@ -9,13 +9,15 @@ class CategoryModel
         $this->conn = connectDB();
     }
 
-    public function getAll()
+    public function getAll(): array
     {
         $sql = "SELECT * FROM categories ORDER BY id ASC";
-        return $this->conn->query($sql)->fetchAll();
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute();
+        return $stmt->fetchAll();
     }
 
-    public function findById(int $id)
+    public function find(int $id)
     {
         $sql = "SELECT * FROM categories WHERE id = :id LIMIT 1";
         $stmt = $this->conn->prepare($sql);
@@ -23,11 +25,21 @@ class CategoryModel
         return $stmt->fetch();
     }
 
-    public function countProducts(int $categoryId): int
+    public function existsByName(string $name): bool
     {
-        $sql = "SELECT COUNT(*) FROM products WHERE category_id = :id";
+        $sql = "SELECT COUNT(*) FROM categories WHERE name = :name";
         $stmt = $this->conn->prepare($sql);
-        $stmt->execute([':id' => $categoryId]);
-        return (int) $stmt->fetchColumn();
+        $stmt->execute([':name' => $name]);
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    public function create(string $name, ?string $description): bool
+    {
+        $sql = "INSERT INTO categories (name, description) VALUES (:name, :description)";
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([
+            ':name' => $name,
+            ':description' => $description,
+        ]);
     }
 }

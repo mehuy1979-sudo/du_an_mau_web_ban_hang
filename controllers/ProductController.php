@@ -20,16 +20,23 @@ class ProductController
         require_once './views/trangchu.php';
     }
 
-    // Danh sách sản phẩm có phân trang
+    // Danh sách sản phẩm có phân trang, lọc theo danh mục
     public function Products()
     {
-        $title = 'Sản phẩm';
         $perPage = 12;
+        $categoryId = getInt('category', 0);
+        $category = $categoryId > 0 ? $this->modelCategory->find($categoryId) : null;
 
-        $total = $this->modelProduct->countProducts();
+        $title = $category ? 'Danh mục: ' . $category['name'] : 'Sản phẩm';
+
+        $total = $this->modelProduct->countProducts($categoryId);
         $pagination = paginate($total, $perPage, getInt('page', 1));
 
-        $products = $this->modelProduct->getProductsPaginated($pagination['per_page'], $pagination['offset']);
+        $products = $this->modelProduct->getProductsPaginated(
+            $pagination['per_page'],
+            $pagination['offset'],
+            $categoryId
+        );
         $categories = $this->modelCategory->getAll();
 
         require_once './views/product/list.php';

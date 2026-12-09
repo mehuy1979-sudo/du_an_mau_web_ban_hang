@@ -53,26 +53,54 @@ class ProductModel
         return $stmt->fetchAll();
     }
 
-    // Danh sách sản phẩm có phân trang
-    public function getProductsPaginated(int $limit, int $offset)
+    /**
+     * Xây dựng điều kiện WHERE chung cho danh sách sản phẩm.
+     * @return array [string $where, array $params]
+     */
+    private function buildFilter(int $categoryId = 0): array
     {
+        $where = "p.status = 1";
+        $params = [];
+
+        if ($categoryId > 0) {
+            $where .= " AND p.category_id = :category_id";
+            $params[':category_id'] = $categoryId;
+        }
+
+        return [$where, $params];
+    }
+
+    // Danh sách sản phẩm có phân trang (lọc theo danh mục nếu có)
+    public function getProductsPaginated(int $limit, int $offset, int $categoryId = 0)
+    {
+        [$where, $params] = $this->buildFilter($categoryId);
+
         $sql = "SELECT p.*, c.name AS category_name
                 FROM products p
                 JOIN categories c ON c.id = p.category_id
-                WHERE p.status = 1
+                WHERE {$where}
                 ORDER BY p.id DESC
                 LIMIT :limit OFFSET :offset";
         $stmt = $this->conn->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, PDO::PARAM_INT);
+        }
         $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
         $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
         $stmt->execute();
         return $stmt->fetchAll();
     }
 
-    // Đếm tổng số sản phẩm đang bán
-    public function countProducts(): int
+    // Đếm tổng số sản phẩm đang bán (lọc theo danh mục nếu có)
+    public function countProducts(int $categoryId = 0): int
     {
-        $sql = "SELECT COUNT(*) FROM products WHERE status = 1";
-        return (int) $this->conn->query($sql)->fetchColumn();
+        [$where, $params] = $this->buildFilter($categoryId);
+
+        $sql = "SELECT COUNT(*)
+                FROM products p
+                WHERE {$where}";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
     }
 }
