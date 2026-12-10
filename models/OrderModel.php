@@ -199,6 +199,67 @@ class OrderModel
         return $order;
     }
 
+    // Các trạng thái có thể chuyển tới từ trạng thái hiện tại
+    public function nextStatuses(string $status): array
+    {
+        return match ($status) {
+            'pending'   => ['confirmed', 'cancelled'],
+            'confirmed' => ['shipping', 'cancelled'],
+            'shipping'  => ['completed'],
+            default     => [],
+        };
+    }
+
+    /**
+     * Cập nhật trạng thái đơn kèm kiểm tra luồng hợp lệ.
+     * Khi hủy đơn thì hoàn lại tồn kho (transaction).
+     *
+     * @return array{0: bool, 1: string} [thành công, thông báo lỗi]
+     */
+    public function updateStatus(int $orderId, string $newStatus): array
+    {
+        $this->conn->beginTransaction();
+        try {
+            $stmt = $this->conn->prepare("SELECT status FROM orders WHERE id = :id FOR UPDATE");
+            $stmt->execute([':id' => $orderId]);
+            $current = $stmt->fetchColumn();
+
+            if ($current === false) {
+                $this->conn->rollBack();
+                return [false, 'Đơn hàng không tồn tại.'];
+            }
+            if (!in_array($newStatus, $this->nextStatuses($current), true)) {
+                $this->conn->rollBack();
+                return [false, 'Không thể chuyển đơn sang trạng thái này.'];
+            }
+
+            if ($newStatus === 'cancelled') {
+                $rows = $this->conn->prepare(
+                    "SELECT product_id, quantity FROM order_items WHERE order_id = :order_id"
+                );
+                $rows->execute([':order_id' => $orderId]);
+                $restore = $this->conn->prepare(
+                    "UPDATE products SET stock = stock + :quantity WHERE id = :id"
+                );
+                foreach ($rows->fetchAll() as $row) {
+                    $restore->execute([
+                        ':quantity' => (int) $row['quantity'],
+                        ':id'       => (int) $row['product_id'],
+                    ]);
+                }
+            }
+
+            $update = $this->conn->prepare("UPDATE orders SET status = :status WHERE id = :id");
+            $update->execute([':status' => $newStatus, ':id' => $orderId]);
+
+            $this->conn->commit();
+            return [true, ''];
+        } catch (Throwable $e) {
+            $this->conn->rollBack();
+            throw $e;
+        }
+    }
+
     // Danh sách đơn của 1 khách (mới nhất trước)
     public function getByUser(int $userId): array
     {

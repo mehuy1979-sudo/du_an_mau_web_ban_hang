@@ -102,4 +102,5 @@ match ($act) {
     // Quản trị đơn hàng
     'admin-don-hang'            => (new AdminOrderController())->index(),
     'admin-don-hang-chi-tiet'   => (new AdminOrderController())->show(),
+    'admin-don-hang-cap-nhat'   => (new AdminOrderController())->updateStatus(),
 };

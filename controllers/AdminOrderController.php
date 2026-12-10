@@ -54,7 +54,52 @@ class AdminOrderController
 
         $title        = 'Đơn hàng #' . (int) $order['id'];
         $statusLabels = $this->modelOrder->statusLabels();
+        $nextStatuses = $this->modelOrder->nextStatuses($order['status']);
 
         require_once './views/admin/orders/show.php';
+    }
+
+    // Cập nhật trạng thái đơn
+    public function updateStatus()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('?act=admin-don-hang');
+        }
+        requireAdmin();
+        verifyCsrf();
+
+        $id     = getInt('id', 0);
+        $status = postString('status');
+
+        $order = $this->modelOrder->findForAdmin($id);
+        if (!$order) {
+            setFlash('danger', 'Đơn hàng không tồn tại.');
+            redirect('?act=admin-don-hang');
+        }
+
+        [$ok, $error] = $this->modelOrder->updateStatus($id, $status);
+
+        if (!$ok) {
+            setFlash('danger', $error);
+        } else {
+            $labels = $this->modelOrder->statusLabels();
+            setFlash('success', 'Đã chuyển đơn sang "' . ($labels[$status] ?? $status) . '".');
+        }
+
+        redirect($this->backUrl($id));
+    }
+
+    // Giữ lại bộ lọc khi quay về danh sách
+    private function backUrl(int $id): string
+    {
+        $query = array_filter([
+            'act'     => 'admin-don-hang',
+            'keyword' => getString('keyword') ?: null,
+            'status'  => array_key_exists(getString('status'), $this->modelOrder->statusLabels())
+                ? getString('status') : null,
+            'page'    => getInt('page', 1) > 1 ? getInt('page', 1) : null,
+        ], fn($v) => $v !== null);
+
+        return '?' . http_build_query($query);
     }
 }

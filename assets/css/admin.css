@@ -638,6 +638,8 @@
 }
 .admin-order-step.is-muted { opacity: .55; }
 
+.admin-status-form { margin: 0; }
+
 @media (max-width: 767.98px) {
     .admin-form-grid { grid-template-columns: 1fr; }
     .admin-filter-row .form-control,

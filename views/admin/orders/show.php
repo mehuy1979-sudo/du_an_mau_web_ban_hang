@@ -88,6 +88,24 @@ $currentIdx = $flowIndex[$order['status']] ?? -1;
                 <p class="text-danger small mb-0"><i class="bi bi-x-circle"></i> Đơn hàng đã bị hủy.</p>
             <?php endif; ?>
         </section>
+
+        <section class="admin-panel">
+            <h3 class="admin-panel-title">Cập nhật trạng thái</h3>
+            <?php if (empty($nextStatuses)): ?>
+                <p class="text-muted small mb-0">Đơn hàng đã ở trạng thái cuối, không thể thay đổi.</p>
+            <?php else: ?>
+                <form action="<?= e(BASE_URL) ?>?act=admin-don-hang-cap-nhat&id=<?= (int) $order['id'] ?>" method="post"
+                      class="admin-status-form" onsubmit="return confirm('Cập nhật trạng thái đơn hàng này?');">
+                    <?= csrfField() ?>
+                    <select name="status" class="form-select mb-3">
+                        <?php foreach ($nextStatuses as $key): ?>
+                            <option value="<?= e($key) ?>"><?= e($statusLabels[$key]) ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <button type="submit" class="btn btn-dark w-100">Lưu trạng thái</button>
+                </form>
+            <?php endif; ?>
+        </section>
     </aside>
 </div>
 
