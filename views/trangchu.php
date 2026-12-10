@@ -19,14 +19,10 @@ require './views/layout/header.php';
         </div>
 
         <div class="col-lg-5">
-            <div class="hero-art" aria-hidden="true">
-                <span class="product-placeholder is-large" style="--liquid: #3f9c7c;">
-                    <span class="flacon">
-                        <span class="flacon-cap"></span>
-                        <span class="flacon-neck"></span>
-                        <span class="flacon-body"></span>
-                    </span>
-                </span>
+            <div class="hero-art">
+                <img src="<?= e(BASE_URL) ?>assets/img/hero-perfume.jpg"
+                     alt="Bộ sưu tập nước hoa chính hãng"
+                     class="hero-art-img">
             </div>
         </div>
     </div>

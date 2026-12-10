@@ -1,7 +1,13 @@
--- Dữ liệu mẫu cho web_ban_nuoc_hoa
--- Tài khoản mẫu:
---   admin@nh.com / 123456  (admin)
---   user@nh.com  / 123456  (user)
+-- Dữ liệu mẫu chuẩn thực tế cho web_ban_nuoc_hoa
+-- Tài khoản mẫu (tất cả dùng mật khẩu: 123456):
+--   admin@nh.com            / 123456  (admin)
+--   user@nh.com             / 123456  (khách hàng)
+--   minhthu.tran@gmail.com  / 123456  (khách hàng)
+--   hoangnam.le@gmail.com   / 123456  (khách hàng)
+--   ngoclinh.pham@gmail.com / 123456  (khách hàng)
+--   quocbao.vo@gmail.com    / 123456  (khách hàng)
+--   khanhvy.dang@gmail.com  / 123456  (khách hàng)
+--   ducthinh.bui@gmail.com  / 123456  (khách hàng - bị khóa)
 --
 -- QUAN TRỌNG: đặt charset cho session ngay từ đầu để khi import bằng mysql client
 -- trên Windows (mặc định dùng codepage CP850/CP437) tiếng Việt không bị lỗi font.
@@ -20,33 +26,203 @@ TRUNCATE TABLE `categories`;
 TRUNCATE TABLE `users`;
 SET FOREIGN_KEY_CHECKS = 1;
 
-INSERT INTO `users` (`name`, `email`, `password`, `phone`, `address`, `role`, `status`) VALUES
-('Quản trị viên', 'admin@nh.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0900000001', 'Hồ Chí Minh', 'admin', 1),
-('Nguyễn Văn A', 'user@nh.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0900000002', 'Hà Nội', 'user', 1);
+-- =====================================================================
+-- 1. NGƯỜI DÙNG (1 admin, 6 khách hàng hoạt động, 1 tài khoản khóa)
+-- =====================================================================
+INSERT INTO `users` (`name`, `email`, `password`, `phone`, `address`, `role`, `status`, `created_at`) VALUES
+('Quản trị viên', 'admin@nh.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0901000001', '72 Lê Thánh Tôn, Quận 1, TP. Hồ Chí Minh', 'admin', 1, DATE_SUB(NOW(), INTERVAL 180 DAY)),
+('Nguyễn Văn An', 'user@nh.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0912345678', '145 Phố Huế, Quận Hai Bà Trưng, Hà Nội', 'user', 1, DATE_SUB(NOW(), INTERVAL 120 DAY)),
+('Trần Thị Minh Thư', 'minhthu.tran@gmail.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0938456123', '28 Nguyễn Đình Chiểu, Quận 3, TP. Hồ Chí Minh', 'user', 1, DATE_SUB(NOW(), INTERVAL 95 DAY)),
+('Lê Hoàng Nam', 'hoangnam.le@gmail.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0905678234', '88 Bạch Đằng, Quận Hải Châu, Đà Nẵng', 'user', 1, DATE_SUB(NOW(), INTERVAL 75 DAY)),
+('Phạm Ngọc Linh', 'ngoclinh.pham@gmail.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0987234561', '52 Kim Mã, Quận Ba Đình, Hà Nội', 'user', 1, DATE_SUB(NOW(), INTERVAL 50 DAY)),
+('Võ Quốc Bảo', 'quocbao.vo@gmail.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0918765432', '19 Hòa Bình, Quận Ninh Kiều, Cần Thơ', 'user', 1, DATE_SUB(NOW(), INTERVAL 35 DAY)),
+('Đặng Khánh Vy', 'khanhvy.dang@gmail.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0976543219', '104 Lạch Tray, Quận Ngô Quyền, Hải Phòng', 'user', 1, DATE_SUB(NOW(), INTERVAL 18 DAY)),
+('Bùi Đức Thịnh', 'ducthinh.bui@gmail.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0944112233', '210 Đại lộ Bình Dương, TP. Thủ Dầu Một, Bình Dương', 'user', 0, DATE_SUB(NOW(), INTERVAL 60 DAY));
 
+-- =====================================================================
+-- 2. DANH MỤC SẢN PHẨM (4 nhóm hương chính)
+-- =====================================================================
 INSERT INTO `categories` (`name`, `description`) VALUES
-('Nước hoa nam', 'Các dòng nước hoa dành cho phái nam, phong cách mạnh mẽ và lịch lãm.'),
-('Nước hoa nữ', 'Các dòng nước hoa dành cho phái nữ, quyến rũ và tinh tế.'),
-('Unisex', 'Nước hoa dùng chung cho cả nam và nữ.');
+('Nước hoa nam', 'Các dòng nước hoa dành cho phái nam với phong cách mạnh mẽ, nam tính và lịch lãm.'),
+('Nước hoa nữ', 'Các dòng nước hoa dành cho phái nữ, tôn lên nét quyến rũ, dịu dàng và tinh tế.'),
+('Unisex', 'Nước hoa phi giới tính dùng chung cho cả nam và nữ, hiện đại và phóng khoáng.'),
+('Nước hoa Niche', 'Các tuyệt tác nước hoa thủ công cao cấp với nguyên liệu quý hiếm và dấu ấn mùi hương độc bản.');
 
-INSERT INTO `products` (`category_id`, `name`, `brand`, `price`, `volume_ml`, `stock`, `image`, `description`, `status`) VALUES
-(1, 'Sauvage Eau de Parfum', 'Dior', 3200000, 100, 20, NULL, 'Hương thơm tươi mát, nam tính với cam bergamot, tiêu và ambroxan. Phù hợp dùng hàng ngày.', 1),
-(1, 'Bleu de Chanel', 'Chanel', 3500000, 100, 15, NULL, 'Sự pha trộn của gỗ đàn hương, bạc hà và chanh, mang phong cách lịch lãm hiện đại.', 1),
-(1, 'Acqua di Gio Profumo', 'Giorgio Armani', 2900000, 75, 10, NULL, 'Hương biển sâu lắng kết hợp hương gỗ, tạo cảm giác tươi mới và sang trọng.', 1),
-(2, 'Chanel No.5', 'Chanel', 4200000, 100, 12, NULL, 'Biểu tượng của nước hoa nữ với hương hoa nhài, hồng và gỗ đàn hương.', 1),
-(2, 'Miss Dior Blooming Bouquet', 'Dior', 3100000, 100, 18, NULL, 'Hương hoa tươi mát từ mẫu đơn, hồng Damask và cam bergamot, nữ tính dịu dàng.', 1),
-(2, 'Black Opium', 'Yves Saint Laurent', 3300000, 90, 8, NULL, 'Hương cà phê, vani và hoa nhài quyến rũ cho phong cách nổi loạn.', 1),
-(3, 'CK One', 'Calvin Klein', 1500000, 200, 25, NULL, 'Dòng unisex kinh điển, tươi mát với hương cam chanh, trà xanh và xạ hương.', 1),
-(3, 'Wood Sage & Sea Salt', 'Jo Malone', 3600000, 100, 6, NULL, 'Hương biển mặn, xô thơm và muối biển, tự nhiên và thư thái.', 1),
-(3, 'Nautica Voyage', 'Nautica', 950000, 100, 30, NULL, 'Hương biển tươi mát, giá dễ tiếp cận, phù hợp mùa hè.', 1),
-(1, 'Eros Flame', 'Versace', 2800000, 100, 14, NULL, 'Hương cay nồng từ tiêu đen, chanh và vani, dành cho người đàn ông quyến rũ.', 1),
-(2, 'La Vie Est Belle', 'Lancome', 3400000, 100, 9, NULL, 'Hương ngọt ngào từ hoa diên vĩ, hoa nhài và vani, tỏa sáng mọi khoảnh khắc.', 1),
-(3, 'Baccarat Rouge 540', 'Maison Francis Kurkdjian', 6500000, 70, 4, NULL, 'Hương long diên hương và mật ong hoa, đẳng cấp và sang trọng.', 1);
+-- =====================================================================
+-- 3. SẢN PHẨM (16 chai nước hoa thật kèm ảnh local trong uploads/products/)
+--    - Sản phẩm 15: tồn kho = 0 (tạm hết hàng)
+--    - Sản phẩm 16: status = 0 (ẩn trên gian hàng, hiển thị trong Admin)
+-- =====================================================================
+INSERT INTO `products` (`category_id`, `name`, `brand`, `price`, `volume_ml`, `stock`, `image`, `description`, `status`, `created_at`) VALUES
+(1, 'Sauvage Eau de Parfum', 'Dior', 3200000, 100, 20, 'uploads/products/dior-sauvage-edp.webp',
+ 'Hương thơm phương Đông tươi mát, mạnh mẽ và cuốn hút. Hương đầu mở ra với cam Bergamot Calabria bùng nổ; hương giữa cay nồng từ tiêu Tứ Xuyên, hoa oải hương, đại hồi và nhục đậu khấu; khép lại đầy ấm áp bằng Ambroxan và vani Papua New Guinea. Lưu hương 8-12 giờ, phù hợp đi làm và tiệc tối.',
+ 1, DATE_SUB(NOW(), INTERVAL 120 DAY)),
 
-INSERT INTO `reviews` (`product_id`, `user_id`, `rating`, `content`, `status`) VALUES
-(1, 2, 5, 'Mùi rất nam tính, lưu hương lâu, đúng hàng chính hãng.', 1),
-(2, 2, 4, 'Sang trọng, phù hợp đi làm. Sẽ mua lại.', 1);
+(1, 'Bleu de Chanel Eau de Parfum', 'Chanel', 3500000, 100, 15, 'uploads/products/bleu-de-chanel-edp.webp',
+ 'Biểu tượng của sự lịch lãm hiện đại thuộc nhóm hương gỗ thơm. Tầng hương đầu sảng khoái từ bưởi, chanh vàng và bạc hà; hương giữa tinh tế với gừng, nhục đậu khấu và hoa nhài; tầng hương cuối sâu lắng cùng gỗ đàn hương, tuyết tùng, trầm hương và hổ phách. Đa dụng quanh năm.',
+ 1, DATE_SUB(NOW(), INTERVAL 115 DAY)),
 
+(1, 'Acqua di Gio Profumo', 'Giorgio Armani', 2900000, 75, 10, 'uploads/products/acqua-di-gio-profumo.jpg',
+ 'Phiên bản sâu lắng và trưởng thành của dòng Acqua di Gio kinh điển. Kết hợp hương biển mặn mà và cam Bergamot tươi mát với hương thảo, cây xô thơm ở tầng giữa, hòa quyện cùng trầm hương khói nhẹ và hoắc hương đầy nam tính. Lý tưởng cho mùa xuân hè và môi trường công sở.',
+ 1, DATE_SUB(NOW(), INTERVAL 110 DAY)),
+
+(2, 'Chanel No.5 Eau de Parfum', 'Chanel', 4200000, 100, 12, 'uploads/products/chanel-no5-edp.jpg',
+ 'Huyền thoại nước hoa nữ từ năm 1921 thuộc nhóm hoa cỏ Aldehyde. Hương đầu lấp lánh từ Aldehyde, hoa ngọc lan tây và cam Bergamot; hương giữa sang trọng với hoa nhài Grasse, hoa hồng tháng Năm và diên vĩ; hương cuối quyến rũ cùng gỗ đàn hương, vani và cỏ hương bài.',
+ 1, DATE_SUB(NOW(), INTERVAL 105 DAY)),
+
+(2, 'Miss Dior Blooming Bouquet', 'Dior', 3100000, 100, 18, 'uploads/products/miss-dior-blooming-bouquet.webp',
+ 'Bó hoa tươi rực rỡ, ngọt ngào và nữ tính dịu dàng. Mở đầu thanh mát với cam Bergamot Calabria và đậu ngọt; trái tim hương nở rộ hoa mẫu đơn và hoa hồng Damask mềm mại; lắng đọng êm ái trong xạ hương trắng tinh khôi. Hoàn hảo cho những ngày nắng nhẹ và hẹn hò ban ngày.',
+ 1, DATE_SUB(NOW(), INTERVAL 100 DAY)),
+
+(2, 'Black Opium Eau de Parfum', 'Yves Saint Laurent', 3300000, 90, 8, 'uploads/products/ysl-black-opium.webp',
+ 'Mùi hương phương Đông ngọt ngào, táo bạo và đầy mê hoặc cho quý cô cá tính. Khởi đầu với quả lê, tiêu hồng và hoa cam; tầng giữa bùng nổ nốt cà phê đen đậm đà kết hợp hoa nhài và hạnh nhân đắng; kết thúc ngọt ấm với vani, hoắc hương và gỗ cashmere. Cực kỳ nổi bật vào buổi tối.',
+ 1, DATE_SUB(NOW(), INTERVAL 95 DAY)),
+
+(3, 'CK One Eau de Toilette', 'Calvin Klein', 1500000, 200, 25, 'uploads/products/ck-one.jpg',
+ 'Dòng nước hoa unisex kinh điển mang tinh thần trẻ trung, tự do và tối giản. Hương đầu tươi mới từ chanh vàng, cam Bergamot, dứa và trà xanh; hương giữa nhẹ nhàng với hoa nhài, linh lan và violet; tầng cuối sạch sẽ cùng xạ hương trắng và gỗ tuyết tùng. Dễ dùng mỗi ngày.',
+ 1, DATE_SUB(NOW(), INTERVAL 90 DAY)),
+
+(3, 'Wood Sage & Sea Salt Cologne', 'Jo Malone', 3600000, 100, 6, 'uploads/products/jo-malone-wood-sage-sea-salt.jpg',
+ 'Tái hiện làn gió biển phóng khoáng vùng duyên hải Anh Quốc. Sự hòa quyện tự nhiên giữa hạt vông vang, muối biển khoáng đạt, cây xô thơm mộc mạc cùng chút bưởi thanh nhẹ và tảo biển. Mang lại cảm giác thư thái, trong trẻo và cực kỳ dễ chịu khi dùng đơn lẻ hoặc layer mùi.',
+ 1, DATE_SUB(NOW(), INTERVAL 85 DAY)),
+
+(3, 'Nautica Voyage Eau de Toilette', 'Nautica', 950000, 100, 30, 'uploads/products/nautica-voyage.webp',
+ 'Hương biển tươi mát, năng động với mức giá dễ tiếp cận hàng đầu phân khúc. Mở đầu giòn tan bằng táo xanh và lá cây mát lạnh; hương giữa thanh tao từ hoa sen và hoa trinh nữ; khép lại sạch sẽ với xạ hương, tuyết tùng và rêu sồi. Lựa chọn hoàn hảo cho mùa hè nóng bức.',
+ 1, DATE_SUB(NOW(), INTERVAL 80 DAY)),
+
+(1, 'Eros Flame Eau de Parfum', 'Versace', 2800000, 100, 14, 'uploads/products/versace-eros-flame.webp',
+ 'Sắc đỏ rực lửa đại diện cho đam mê mãnh liệt và bản lĩnh đàn ông. Hương đầu tương phản độc đáo giữa quýt Ý, cam Chinotto và tiêu đen cay nồng; hương giữa nồng nàn hương thảo, phong lữ và gỗ tiêu; tầng cuối ngọt ngào quyến rũ từ đậu Tonka, vani và gỗ đàn hương.',
+ 1, DATE_SUB(NOW(), INTERVAL 70 DAY)),
+
+(2, 'La Vie Est Belle Eau de Parfum', 'Lancôme', 3400000, 100, 9, 'uploads/products/lancome-la-vie-est-belle.webp',
+ 'Thông điệp "Cuộc sống tươi đẹp" gửi gắm trong hương hoa cỏ trái cây ngọt ngào. Hương đầu mọng nước từ lý chua đen và quả lê; tầng giữa kiêu sa với hoa diên vĩ Pallida, hoa nhài Sambac và hoa cam; lớp nền ấm áp của kẹo Praline, vani, hoắc hương và đậu Tonka. Lưu hương ấn tượng.',
+ 1, DATE_SUB(NOW(), INTERVAL 65 DAY)),
+
+(4, 'Baccarat Rouge 540 Eau de Parfum', 'Maison Francis Kurkdjian', 6500000, 70, 4, 'uploads/products/mfk-baccarat-rouge-540.webp',
+ 'Tuyệt tác nước hoa Niche được săn đón bậc nhất thế giới. Hương đầu lấp lánh nghệ tây và hoa nhài Ai Cập; hương giữa sang trọng từ gỗ hổ phách và long diên hương; tầng cuối vương vấn nhựa linh sam và gỗ tuyết tùng tạo hiệu ứng ngọt trong suốt như pha lê, bám tỏa cực lâu.',
+ 1, DATE_SUB(NOW(), INTERVAL 60 DAY)),
+
+(4, 'Creed Aventus Eau de Parfum', 'Creed', 7800000, 100, 5, 'uploads/products/creed-aventus.webp',
+ 'Vị vua của dòng nước hoa nam cao cấp, lấy cảm hứng từ sức mạnh và thành công. Mở đầu rạng rỡ với dứa nướng, cam Bergamot, táo xanh và lý chua đen; hương giữa nam tính từ gỗ bạch dương khói, hoắc hương và hoa nhài; kết thúc bền bỉ với xạ hương, rêu sồi và long diên hương.',
+ 1, DATE_SUB(NOW(), INTERVAL 50 DAY)),
+
+(2, 'Good Girl Eau de Parfum', 'Carolina Herrera', 3150000, 80, 11, 'uploads/products/carolina-herrera-good-girl.webp',
+ 'Thiết kế chiếc giày cao gót biểu tượng cùng hương thơm gợi cảm đầy tương phản. Hương đầu từ hạnh nhân, cà phê và cam Bergamot; tầng giữa rực rỡ hoa huệ trắng và hoa nhài Sambac; tầng cuối ngọt sâu của đậu Tonka, cacao, vani và gỗ đàn hương. Dành cho quý cô tự tin, nổi bật.',
+ 1, DATE_SUB(NOW(), INTERVAL 40 DAY)),
+
+(4, 'Le Labo Santal 33', 'Le Labo', 6900000, 100, 0, 'uploads/products/le-labo-santal-33.webp',
+ 'Biểu tượng nước hoa Niche đến từ New York với dấu ấn gỗ đàn hương Úc không thể nhầm lẫn. Hòa quyện giữa gỗ đàn hương, gỗ tuyết tùng Virginia, bạch đậu khấu, hoa diên vĩ, violet và da thuộc khói nhẹ. Hiện đang tạm hết hàng, dự kiến về thêm đợt mới.',
+ 1, DATE_SUB(NOW(), INTERVAL 30 DAY)),
+
+(4, 'Tom Ford Oud Wood', 'Tom Ford', 5800000, 50, 7, 'uploads/products/tom-ford-oud-wood.webp',
+ 'Dòng Private Blend danh tiếng tôn vinh gỗ trầm hương quý hiếm theo phong cách hiện đại, mượt mà. Kết hợp trầm hương, gỗ cẩm lai Brazil, bạch đậu khấu, tiêu Tứ Xuyên, gỗ đàn hương, cỏ hương bài và đậu Tonka. Sản phẩm đang tạm ẩn để cập nhật bao bì phiên bản mới.',
+ 0, DATE_SUB(NOW(), INTERVAL 20 DAY));
+
+-- =====================================================================
+-- 4. ĐƠN HÀNG (12 đơn đủ 5 trạng thái, trải từ 3 tháng trước tới hôm nay)
+-- =====================================================================
+INSERT INTO `orders` (`user_id`, `receiver_name`, `phone`, `address`, `note`, `payment_method`, `total`, `status`, `created_at`) VALUES
+-- Đơn 1: 85 ngày trước - hoàn tất (user 2)
+(2, 'Nguyễn Văn An', '0912345678', '145 Phố Huế, Quận Hai Bà Trưng, Hà Nội', 'Giao giờ hành chính giúp mình.', 'COD', 6700000, 'completed', DATE_SUB(NOW(), INTERVAL 85 DAY)),
+-- Đơn 2: 62 ngày trước - hoàn tất (user 3)
+(3, 'Trần Thị Minh Thư', '0938456123', '28 Nguyễn Đình Chiểu, Quận 3, TP. Hồ Chí Minh', 'Gói quà kèm thiệp chúc mừng.', 'COD', 7300000, 'completed', DATE_SUB(NOW(), INTERVAL 62 DAY)),
+-- Đơn 3: 45 ngày trước - hoàn tất (user 4)
+(4, 'Lê Hoàng Nam', '0905678234', '88 Bạch Đằng, Quận Hải Châu, Đà Nẵng', NULL, 'COD', 7800000, 'completed', DATE_SUB(NOW(), INTERVAL 45 DAY)),
+-- Đơn 4: 28 ngày trước - hoàn tất (user 5)
+(5, 'Phạm Ngọc Linh', '0987234561', '52 Kim Mã, Quận Ba Đình, Hà Nội', 'Gọi trước khi giao 15 phút.', 'COD', 6450000, 'completed', DATE_SUB(NOW(), INTERVAL 28 DAY)),
+-- Đơn 5: 18 ngày trước - hoàn tất (user 6)
+(6, 'Võ Quốc Bảo', '0918765432', '19 Hòa Bình, Quận Ninh Kiều, Cần Thơ', NULL, 'COD', 4400000, 'completed', DATE_SUB(NOW(), INTERVAL 18 DAY)),
+-- Đơn 6: 11 ngày trước - hoàn tất (user 3)
+(3, 'Trần Thị Minh Thư', '0938456123', '28 Nguyễn Đình Chiểu, Quận 3, TP. Hồ Chí Minh', 'Giao tại lễ tân tòa nhà.', 'COD', 6500000, 'completed', DATE_SUB(NOW(), INTERVAL 11 DAY)),
+-- Đơn 7: 8 ngày trước - đã hủy (user 7)
+(7, 'Đặng Khánh Vy', '0976543219', '104 Lạch Tray, Quận Ngô Quyền, Hải Phòng', 'Đổi sang dung tích nhỏ hơn.', 'COD', 3400000, 'cancelled', DATE_SUB(NOW(), INTERVAL 8 DAY)),
+-- Đơn 8: 4 ngày trước - hoàn tất (user 4)
+(4, 'Lê Hoàng Nam', '0905678234', '88 Bạch Đằng, Quận Hải Châu, Đà Nẵng', 'Kiểm tra kỹ tem chống hàng giả.', 'COD', 5700000, 'completed', DATE_SUB(NOW(), INTERVAL 4 DAY)),
+-- Đơn 9: 2 ngày trước - đang giao (user 2)
+(2, 'Nguyễn Văn An', '0912345678', '145 Phố Huế, Quận Hai Bà Trưng, Hà Nội', 'Nhận hàng sau 18h.', 'COD', 3600000, 'shipping', DATE_SUB(NOW(), INTERVAL 2 DAY)),
+-- Đơn 10: 1 ngày trước - đang giao (user 5)
+(5, 'Phạm Ngọc Linh', '0987234561', '52 Kim Mã, Quận Ba Đình, Hà Nội', 'Gói chống sốc kỹ.', 'COD', 6550000, 'shipping', DATE_SUB(NOW(), INTERVAL 1 DAY)),
+-- Đơn 11: hôm nay - đã xác nhận (user 6)
+(6, 'Võ Quốc Bảo', '0918765432', '19 Hòa Bình, Quận Ninh Kiều, Cần Thơ', 'Giao nhanh giúp mình để kịp sinh nhật.', 'COD', 3200000, 'confirmed', DATE_SUB(NOW(), INTERVAL 3 HOUR)),
+-- Đơn 12: hôm nay - chờ xử lý (user 2)
+(2, 'Nguyễn Văn An', '0912345678', '145 Phố Huế, Quận Hai Bà Trưng, Hà Nội', 'Tặng kèm ống chiết thử mùi nếu có.', 'COD', 4650000, 'pending', DATE_SUB(NOW(), INTERVAL 30 MINUTE));
+
+-- =====================================================================
+-- 5. CHI TIẾT ĐƠN HÀNG (khớp chính xác 100% với tổng tiền từng đơn)
+-- =====================================================================
+INSERT INTO `order_items` (`order_id`, `product_id`, `name`, `price`, `quantity`) VALUES
+-- Đơn 1: 3,200,000 + 3,500,000 = 6,700,000
+(1, 1, 'Sauvage Eau de Parfum', 3200000, 1),
+(1, 2, 'Bleu de Chanel Eau de Parfum', 3500000, 1),
+
+-- Đơn 2: 4,200,000 + 3,100,000 = 7,300,000
+(2, 4, 'Chanel No.5 Eau de Parfum', 4200000, 1),
+(2, 5, 'Miss Dior Blooming Bouquet', 3100000, 1),
+
+-- Đơn 3: 7,800,000
+(3, 13, 'Creed Aventus Eau de Parfum', 7800000, 1),
+
+-- Đơn 4: 3,300,000 + 3,150,000 = 6,450,000
+(4, 6, 'Black Opium Eau de Parfum', 3300000, 1),
+(4, 14, 'Good Girl Eau de Parfum', 3150000, 1),
+
+-- Đơn 5: 1,500,000 + 2,900,000 = 4,400,000
+(5, 7, 'CK One Eau de Toilette', 1500000, 1),
+(5, 3, 'Acqua di Gio Profumo', 2900000, 1),
+
+-- Đơn 6: 6,500,000
+(6, 12, 'Baccarat Rouge 540 Eau de Parfum', 6500000, 1),
+
+-- Đơn 7 (đã hủy): 3,400,000
+(7, 11, 'La Vie Est Belle Eau de Parfum', 3400000, 1),
+
+-- Đơn 8: 2,800,000 + 2,900,000 = 5,700,000
+(8, 10, 'Eros Flame Eau de Parfum', 2800000, 1),
+(8, 3, 'Acqua di Gio Profumo', 2900000, 1),
+
+-- Đơn 9: 3,600,000
+(9, 8, 'Wood Sage & Sea Salt Cologne', 3600000, 1),
+
+-- Đơn 10: 3,400,000 + 3,150,000 = 6,550,000
+(10, 11, 'La Vie Est Belle Eau de Parfum', 3400000, 1),
+(10, 14, 'Good Girl Eau de Parfum', 3150000, 1),
+
+-- Đơn 11: 3,200,000
+(11, 1, 'Sauvage Eau de Parfum', 3200000, 1),
+
+-- Đơn 12: 1,500,000 + 3,150,000 = 4,650,000
+(12, 7, 'CK One Eau de Toilette', 1500000, 1),
+(12, 14, 'Good Girl Eau de Parfum', 3150000, 1);
+
+-- =====================================================================
+-- 6. ĐÁNH GIÁ SẢN PHẨM (18 đánh giá thực tế, gồm 1 đánh giá bị ẩn)
+-- =====================================================================
+INSERT INTO `reviews` (`product_id`, `user_id`, `rating`, `content`, `status`, `created_at`) VALUES
+(1, 2, 5, 'Mùi rất nam tính, lưu hương trên da hơn 8 tiếng, trên áo đến hôm sau vẫn còn thoang thoảng. Đóng gói chống sốc cực kỳ cẩn thận.', 1, DATE_SUB(NOW(), INTERVAL 75 DAY)),
+(1, 4, 5, 'Chuẩn hàng chính hãng, check batch code đầy đủ. Xịt đi làm hay đi tiệc đều rất cuốn hút.', 1, DATE_SUB(NOW(), INTERVAL 30 DAY)),
+(2, 2, 4, 'Hương gỗ và chanh bạc hà cực kỳ lịch lãm, dùng đi làm văn phòng rất hợp. Giao hàng nhanh.', 1, DATE_SUB(NOW(), INTERVAL 70 DAY)),
+(2, 6, 5, 'Chai nước hoa nam dễ dùng nhất mình từng mua, không bị gắt mà rất sang trọng.', 1, DATE_SUB(NOW(), INTERVAL 15 DAY)),
+(3, 6, 5, 'Hương biển pha chút khói trầm hương rất trưởng thành, dùng mùa hè quá đỉnh.', 1, DATE_SUB(NOW(), INTERVAL 14 DAY)),
+(3, 4, 4, 'Mùi mát mẻ nam tính, độ tỏa hương vừa phải, phù hợp môi trường công sở.', 1, DATE_SUB(NOW(), INTERVAL 3 DAY)),
+(4, 3, 5, 'Chanel No.5 đúng chuẩn biểu tượng kinh điển, mùi sang trọng và quý phái, giữ hương rất tốt.', 1, DATE_SUB(NOW(), INTERVAL 55 DAY)),
+(5, 3, 5, 'Hương hoa mẫu đơn và hoa hồng dịu nhẹ, nữ tính cực kỳ. Mua làm quà tặng rất ưng ý.', 1, DATE_SUB(NOW(), INTERVAL 50 DAY)),
+(5, 7, 4, 'Mùi thơm nhẹ nhàng dễ thương, hợp đi học đi làm ban ngày, chỉ hơi tiếc là độ lưu hương tầm 4-5 tiếng.', 1, DATE_SUB(NOW(), INTERVAL 12 DAY)),
+(6, 5, 5, 'Nốt cà phê kết hợp vani siêu quyến rũ, đi chơi tối ai cũng hỏi dùng nước hoa gì.', 1, DATE_SUB(NOW(), INTERVAL 22 DAY)),
+(7, 6, 4, 'Chai 200ml dùng siêu tiết kiệm, mùi cam chanh trà xanh tươi mát cả nam lẫn nữ đều dùng được.', 1, DATE_SUB(NOW(), INTERVAL 16 DAY)),
+(8, 2, 5, 'Mùi muối biển và gỗ xô thơm cực kỳ thư giãn, tự nhiên không bị nồng hóa học.', 1, DATE_SUB(NOW(), INTERVAL 10 DAY)),
+(9, 4, 4, 'Tầm giá dưới 1 triệu thì Nautica Voyage là lựa chọn số 1 cho mùa hè, mùi táo xanh và biển rất sạch.', 1, DATE_SUB(NOW(), INTERVAL 20 DAY)),
+(10, 4, 5, 'Vỏ chai đỏ cực đẹp, mùi tiêu đen và vani ngọt ấm nam tính, hợp thời tiết se lạnh.', 1, DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(11, 5, 5, 'Ngọt ngào nhưng không bị gắt, bám mùi siêu lâu trên tóc và quần áo.', 1, DATE_SUB(NOW(), INTERVAL 9 DAY)),
+(12, 3, 5, 'Đắt xắt ra miếng! Hương hổ phách và nghệ tây cực kỳ đẳng cấp, đi qua để lại vệt hương rất cuốn.', 1, DATE_SUB(NOW(), INTERVAL 7 DAY)),
+(13, 4, 5, 'Creed Aventus mùi dứa khói đặc trưng không lẫn vào đâu được, shop tư vấn nhiệt tình, giao hỏa tốc.', 1, DATE_SUB(NOW(), INTERVAL 38 DAY)),
+(14, 5, 5, 'Thiết kế giày cao gót quá xuất sắc, mùi thơm ngọt quyến rũ, rất đáng tiền.', 1, DATE_SUB(NOW(), INTERVAL 20 DAY)),
+(1, 8, 3, 'Bình luận spam thử nghiệm đã bị quản trị viên ẩn.', 0, DATE_SUB(NOW(), INTERVAL 5 DAY));
+
+-- =====================================================================
+-- 7. GIỎ HÀNG HIỆN TẠI (để test ngay khi đăng nhập tài khoản mẫu)
+-- =====================================================================
 INSERT INTO `cart_items` (`user_id`, `product_id`, `quantity`) VALUES
 (2, 1, 1),
-(2, 5, 2);
+(2, 5, 2),
+(3, 11, 1),
+(4, 2, 1);

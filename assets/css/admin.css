@@ -418,7 +418,7 @@
     border-radius: var(--radius);
 }
 
-.admin-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.admin-thumb img { width: 100%; height: 100%; object-fit: contain; background: #fff; padding: 2px; }
 
 .admin-product-name {
     display: block;
@@ -523,7 +523,7 @@
 
 .admin-image-preview.has-image { border-style: solid; background: #fff; }
 
-.admin-image-preview img { width: 100%; height: 100%; object-fit: cover; }
+.admin-image-preview img { width: 100%; height: 100%; object-fit: contain; padding: .75rem; }
 
 .admin-remove-image {
     display: inline-flex;
