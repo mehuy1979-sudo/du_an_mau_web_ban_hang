@@ -331,3 +331,16 @@ function renderPagination(array $pagination, string $act): void
 
     echo '</ul></nav>';
 }
+
+/**
+ * In ảnh sản phẩm nếu có file thật, ngược lại in chai nước hoa placeholder.
+ */
+function productThumbInner(array $item): string
+{
+    $img = $item['image'] ?? '';
+    if ($img !== '' && file_exists(PATH_ROOT . $img)) {
+        return '<img src="' . e(BASE_URL . $img) . '" alt="' . e($item['name'] ?? '') . '" loading="lazy">';
+    }
+    return '<span class="product-placeholder"><span class="flacon"><span class="flacon-cap"></span>'
+        . '<span class="flacon-neck"></span><span class="flacon-body"></span></span></span>';
+}

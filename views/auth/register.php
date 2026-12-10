@@ -20,6 +20,13 @@ require './views/layout/header.php';
     <div class="auth-body">
         <h1>Đăng ký</h1>
 
+        <?php if (!empty($errors)): ?>
+            <div class="form-errors mb-3" role="alert">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div><?= e(implode(' ', $errors)) ?></div>
+            </div>
+        <?php endif; ?>
+
         <form action="<?= e(BASE_URL) ?>?act=dang-ky-post" method="post" novalidate>
             <?= csrfField() ?>
             <div class="mb-3">

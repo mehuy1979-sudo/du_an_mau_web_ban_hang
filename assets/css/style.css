@@ -2064,3 +2064,7 @@ a:hover { color: var(--brass-deep); }
         transition-duration: .01ms !important;
     }
 }
+
+.cart-thumb, .checkout-thumb { overflow: hidden; }
+.cart-thumb img, .checkout-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+

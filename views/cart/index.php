@@ -36,13 +36,7 @@ require './views/layout/header.php';
                         <a class="cart-thumb" href="<?= e(BASE_URL) ?>?act=san-pham-chi-tiet&id=<?= (int) $item['product_id'] ?>"
                            style="--tone-bg: <?= e($tone['bg']) ?>;
                                   --liquid: <?= e($tone['liquid']) ?>;">
-                            <span class="product-placeholder" aria-hidden="true">
-                                <span class="flacon">
-                                    <span class="flacon-cap"></span>
-                                    <span class="flacon-neck"></span>
-                                    <span class="flacon-body"></span>
-                                </span>
-                            </span>
+                            <?= productThumbInner($item) ?>
                         </a>
 
                         <div class="cart-main">

@@ -29,13 +29,7 @@ $canCancel = $order['status'] === 'pending';
                     <?php $toneItem = categoryTone((int) ($item['category_id'] ?? 0)); ?>
                     <li class="order-item">
                         <span class="checkout-thumb" style="--tone-bg: <?= e($toneItem['bg']) ?>;" aria-hidden="true">
-                            <span class="product-placeholder">
-                                <span class="flacon">
-                                    <span class="flacon-cap"></span>
-                                    <span class="flacon-neck"></span>
-                                    <span class="flacon-body"></span>
-                                </span>
-                            </span>
+                            <?= productThumbInner($item) ?>
                         </span>
                         <span class="order-item-main">
                             <span class="checkout-item-name">

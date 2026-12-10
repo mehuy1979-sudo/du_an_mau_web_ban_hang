@@ -322,7 +322,7 @@ class OrderModel
         }
 
         $itemsStmt = $this->conn->prepare(
-            "SELECT oi.*, p.image
+            "SELECT oi.*, p.image, p.category_id
              FROM order_items oi
              LEFT JOIN products p ON p.id = oi.product_id
              WHERE oi.order_id = :order_id

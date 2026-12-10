@@ -81,13 +81,7 @@ require './views/layout/header.php';
                         ?>
                         <li class="checkout-item">
                             <span class="checkout-thumb" style="--tone-bg: <?= e($tone['bg']) ?>;" aria-hidden="true">
-                                <span class="product-placeholder">
-                                    <span class="flacon">
-                                        <span class="flacon-cap"></span>
-                                        <span class="flacon-neck"></span>
-                                        <span class="flacon-body"></span>
-                                    </span>
-                                </span>
+                                <?= productThumbInner($item) ?>
                             </span>
                             <span class="checkout-item-main">
                                 <span class="checkout-item-name"><?= e($item['name']) ?></span>
