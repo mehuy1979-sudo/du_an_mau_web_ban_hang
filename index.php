@@ -16,6 +16,7 @@ require_once './controllers/OrderController.php';
 require_once './controllers/ReviewController.php';
 require_once './controllers/AdminAuthController.php';
 require_once './controllers/AdminController.php';
+require_once './controllers/AdminCategoryController.php';
 
 // Require toàn bộ file Models
 require_once './models/ProductModel.php';
@@ -72,4 +73,12 @@ match ($act) {
     'admin-login-post'      => (new AdminAuthController())->login(),
     'admin-logout'          => (new AdminAuthController())->logout(),
     'admin'                 => (new AdminController())->dashboard(),
+
+    // Quản trị danh mục
+    'admin-danh-muc'           => (new AdminCategoryController())->index(),
+    'admin-danh-muc-them'      => (new AdminCategoryController())->create(),
+    'admin-danh-muc-luu'       => (new AdminCategoryController())->store(),
+    'admin-danh-muc-sua'       => (new AdminCategoryController())->edit(),
+    'admin-danh-muc-cap-nhat'  => (new AdminCategoryController())->update(),
+    'admin-danh-muc-xoa'       => (new AdminCategoryController())->destroy(),
 };

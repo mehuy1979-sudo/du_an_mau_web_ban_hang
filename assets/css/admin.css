@@ -321,7 +321,69 @@
 
 .admin-table tbody tr:hover { background: var(--paper-deep); }
 
-/* ---------------------------------------------------------------- login */
+.admin-quicklinks a:hover {
+    border-color: var(--jade);
+    color: var(--jade);
+}
+
+/* ---------------------------------------------------------------- toolbar + actions */
+.admin-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+}
+
+.admin-toolbar-title {
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 3vw, 2rem);
+    margin: .35rem 0 0;
+}
+
+.admin-count-link {
+    color: var(--jade);
+    text-decoration: none;
+    font-size: .82rem;
+}
+
+.admin-count-link:hover { text-decoration: underline; }
+
+.admin-row-actions {
+    display: flex;
+    align-items: center;
+    gap: .35rem;
+}
+
+.admin-row-actions form { margin: 0; }
+
+.btn-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink-soft);
+    border-radius: var(--radius);
+    text-decoration: none;
+    cursor: pointer;
+    transition: border-color .2s ease, color .2s ease, background .2s ease;
+}
+
+.btn-icon:hover { border-color: var(--jade); color: var(--jade); }
+
+.btn-icon-danger:hover { border-color: var(--coral); color: var(--coral); }
+
+.admin-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin-top: 1.5rem;
+}
+
 .admin-login-body {
     min-height: 100vh;
     display: flex;
