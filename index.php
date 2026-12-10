@@ -19,6 +19,7 @@ require_once './controllers/AdminController.php';
 require_once './controllers/AdminCategoryController.php';
 require_once './controllers/AdminProductController.php';
 require_once './controllers/AdminUserController.php';
+require_once './controllers/AdminOrderController.php';
 
 // Require toàn bộ file Models
 require_once './models/ProductModel.php';
@@ -97,4 +98,8 @@ match ($act) {
     'admin-nguoi-dung'          => (new AdminUserController())->index(),
     'admin-nguoi-dung-khoa'     => (new AdminUserController())->toggleStatus(),
     'admin-nguoi-dung-vai-tro'  => (new AdminUserController())->toggleRole(),
+
+    // Quản trị đơn hàng
+    'admin-don-hang'            => (new AdminOrderController())->index(),
+    'admin-don-hang-chi-tiet'   => (new AdminOrderController())->show(),
 };

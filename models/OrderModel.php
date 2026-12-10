@@ -95,6 +95,110 @@ class OrderModel
         return (int) $this->conn->query("SELECT COUNT(*) FROM orders")->fetchColumn();
     }
 
+    // Danh sách trạng thái hợp lệ của đơn hàng
+    public function statusLabels(): array
+    {
+        return [
+            'pending'   => 'Chờ xử lý',
+            'confirmed' => 'Đã xác nhận',
+            'shipping'  => 'Đang giao',
+            'completed' => 'Hoàn tất',
+            'cancelled' => 'Đã hủy',
+        ];
+    }
+
+    // Điều kiện WHERE dùng chung cho danh sách đơn của admin
+    private function buildAdminFilter(string $keyword = '', string $status = ''): array
+    {
+        $where  = "1 = 1";
+        $params = [];
+
+        if ($keyword !== '') {
+            $where .= " AND (o.id = :keyword_id OR o.receiver_name LIKE :keyword OR o.phone LIKE :keyword)";
+            $params[':keyword']    = '%' . $keyword . '%';
+            $params[':keyword_id'] = ctype_digit($keyword) ? (int) $keyword : 0;
+        }
+        if ($status !== '' && array_key_exists($status, $this->statusLabels())) {
+            $where .= " AND o.status = :status";
+            $params[':status'] = $status;
+        }
+
+        return [$where, $params];
+    }
+
+    // Danh sách đơn cho admin, kèm số sản phẩm và tên khách
+    public function getAdminPaginated(int $limit, int $offset, string $keyword = '', string $status = ''): array
+    {
+        [$where, $params] = $this->buildAdminFilter($keyword, $status);
+
+        $sql = "SELECT o.*, u.name AS user_name,
+                       (SELECT COALESCE(SUM(oi.quantity), 0)
+                          FROM order_items oi WHERE oi.order_id = o.id) AS item_count
+                FROM orders o
+                LEFT JOIN users u ON u.id = o.user_id
+                WHERE {$where}
+                ORDER BY o.created_at DESC, o.id DESC
+                LIMIT :limit OFFSET :offset";
+        $stmt = $this->conn->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function countAdmin(string $keyword = '', string $status = ''): int
+    {
+        [$where, $params] = $this->buildAdminFilter($keyword, $status);
+
+        $sql = "SELECT COUNT(*) FROM orders o WHERE {$where}";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
+    }
+
+    // Đếm số đơn theo từng trạng thái (dùng cho tab lọc + dashboard)
+    public function countByStatus(): array
+    {
+        $counts = array_fill_keys(array_keys($this->statusLabels()), 0);
+        foreach ($this->conn->query("SELECT status, COUNT(*) AS total FROM orders GROUP BY status") as $row) {
+            if (isset($counts[$row['status']])) {
+                $counts[$row['status']] = (int) $row['total'];
+            }
+        }
+        return $counts;
+    }
+
+    // 1 đơn kèm sản phẩm - dùng cho admin (không giới hạn chủ đơn)
+    public function findForAdmin(int $orderId)
+    {
+        $stmt = $this->conn->prepare(
+            "SELECT o.*, u.name AS user_name, u.email AS user_email
+             FROM orders o
+             LEFT JOIN users u ON u.id = o.user_id
+             WHERE o.id = :id LIMIT 1"
+        );
+        $stmt->execute([':id' => $orderId]);
+        $order = $stmt->fetch();
+        if (!$order) {
+            return null;
+        }
+
+        $itemsStmt = $this->conn->prepare(
+            "SELECT oi.*, p.image
+             FROM order_items oi
+             LEFT JOIN products p ON p.id = oi.product_id
+             WHERE oi.order_id = :order_id
+             ORDER BY oi.id ASC"
+        );
+        $itemsStmt->execute([':order_id' => $orderId]);
+        $order['items'] = $itemsStmt->fetchAll();
+
+        return $order;
+    }
+
     // Danh sách đơn của 1 khách (mới nhất trước)
     public function getByUser(int $userId): array
     {
