@@ -145,4 +145,149 @@ class ProductModel
         $stmt->execute($params);
         return (int) $stmt->fetchColumn();
     }
+
+    // ===================== ADMIN =====================
+
+    // Điều kiện WHERE dùng chung cho danh sách admin (gồm cả sản phẩm ẩn)
+    private function buildAdminFilter(int $categoryId = 0, string $keyword = '', string $status = ''): array
+    {
+        $where = "1 = 1";
+        $params = [];
+
+        if ($categoryId > 0) {
+            $where .= " AND p.category_id = :category_id";
+            $params[':category_id'] = $categoryId;
+        }
+        if ($keyword !== '') {
+            $where .= " AND (p.name LIKE :keyword OR p.brand LIKE :keyword)";
+            $params[':keyword'] = '%' . $keyword . '%';
+        }
+        if ($status === '0' || $status === '1') {
+            $where .= " AND p.status = :status";
+            $params[':status'] = (int) $status;
+        }
+
+        return [$where, $params];
+    }
+
+    // Danh sách cho admin: gồm cả sản phẩm ẩn, lọc theo danh mục / từ khóa / trạng thái
+    public function getAdminPaginated(int $limit, int $offset, int $categoryId = 0, string $keyword = '', string $status = ''): array
+    {
+        [$where, $params] = $this->buildAdminFilter($categoryId, $keyword, $status);
+
+        $sql = "SELECT p.*, c.name AS category_name
+                FROM products p
+                JOIN categories c ON c.id = p.category_id
+                WHERE {$where}
+                ORDER BY p.id DESC
+                LIMIT :limit OFFSET :offset";
+        $stmt = $this->conn->prepare($sql);
+        foreach ($params as $key => $value) {
+            $stmt->bindValue($key, $value, is_int($value) ? PDO::PARAM_INT : PDO::PARAM_STR);
+        }
+        $stmt->bindValue(':limit', $limit, PDO::PARAM_INT);
+        $stmt->bindValue(':offset', $offset, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    public function countAdmin(int $categoryId = 0, string $keyword = '', string $status = ''): int
+    {
+        [$where, $params] = $this->buildAdminFilter($categoryId, $keyword, $status);
+
+        $sql = "SELECT COUNT(*)
+                FROM products p
+                JOIN categories c ON c.id = p.category_id
+                WHERE {$where}";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute($params);
+        return (int) $stmt->fetchColumn();
+    }
+
+    // Lấy sản phẩm cho form sửa: không lọc trạng thái
+    public function findForAdmin(int $id)
+    {
+        $sql = "SELECT * FROM products WHERE id = :id LIMIT 1";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        return $stmt->fetch();
+    }
+
+    public function create(array $data): int
+    {
+        $sql = "INSERT INTO products
+                    (category_id, name, brand, price, volume_ml, stock, image, description, status)
+                VALUES
+                    (:category_id, :name, :brand, :price, :volume_ml, :stock, :image, :description, :status)";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([
+            ':category_id' => $data['category_id'],
+            ':name'        => $data['name'],
+            ':brand'       => $data['brand'],
+            ':price'       => $data['price'],
+            ':volume_ml'   => $data['volume_ml'],
+            ':stock'       => $data['stock'],
+            ':image'       => $data['image'],
+            ':description' => $data['description'],
+            ':status'      => $data['status'],
+        ]);
+        return (int) $this->conn->lastInsertId();
+    }
+
+    public function update(int $id, array $data): bool
+    {
+        $sql = "UPDATE products SET
+                    category_id = :category_id,
+                    name = :name,
+                    brand = :brand,
+                    price = :price,
+                    volume_ml = :volume_ml,
+                    stock = :stock,
+                    image = :image,
+                    description = :description,
+                    status = :status
+                WHERE id = :id";
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([
+            ':category_id' => $data['category_id'],
+            ':name'        => $data['name'],
+            ':brand'       => $data['brand'],
+            ':price'       => $data['price'],
+            ':volume_ml'   => $data['volume_ml'],
+            ':stock'       => $data['stock'],
+            ':image'       => $data['image'],
+            ':description' => $data['description'],
+            ':status'      => $data['status'],
+            ':id'          => $id,
+        ]);
+    }
+
+    // Ẩn / hiện sản phẩm (xóa mềm: giữ nguyên đơn hàng và đánh giá cũ)
+    public function setStatus(int $id, int $status): bool
+    {
+        $sql = "UPDATE products SET status = :status WHERE id = :id";
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([':status' => $status, ':id' => $id]);
+    }
+
+    // Kiểm tra sản phẩm đã từng nằm trong đơn hàng chưa
+    public function hasOrderHistory(int $id): bool
+    {
+        $sql = "SELECT COUNT(*) FROM order_items WHERE product_id = :id";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':id' => $id]);
+        return (int) $stmt->fetchColumn() > 0;
+    }
+
+    public function delete(int $id): bool
+    {
+        // Dọn dữ liệu phụ trước (giỏ hàng, đánh giá) để không vướng khóa ngoại
+        $this->conn->prepare("DELETE FROM cart_items WHERE product_id = :id")
+            ->execute([':id' => $id]);
+        $this->conn->prepare("DELETE FROM reviews WHERE product_id = :id")
+            ->execute([':id' => $id]);
+
+        $stmt = $this->conn->prepare("DELETE FROM products WHERE id = :id");
+        return $stmt->execute([':id' => $id]);
+    }
 }

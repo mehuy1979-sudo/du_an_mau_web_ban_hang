@@ -17,6 +17,7 @@ require_once './controllers/ReviewController.php';
 require_once './controllers/AdminAuthController.php';
 require_once './controllers/AdminController.php';
 require_once './controllers/AdminCategoryController.php';
+require_once './controllers/AdminProductController.php';
 
 // Require toàn bộ file Models
 require_once './models/ProductModel.php';
@@ -81,4 +82,13 @@ match ($act) {
     'admin-danh-muc-sua'       => (new AdminCategoryController())->edit(),
     'admin-danh-muc-cap-nhat'  => (new AdminCategoryController())->update(),
     'admin-danh-muc-xoa'       => (new AdminCategoryController())->destroy(),
+
+    // Quản trị sản phẩm
+    'admin-san-pham'            => (new AdminProductController())->index(),
+    'admin-san-pham-them'       => (new AdminProductController())->create(),
+    'admin-san-pham-luu'        => (new AdminProductController())->store(),
+    'admin-san-pham-sua'        => (new AdminProductController())->edit(),
+    'admin-san-pham-cap-nhat'   => (new AdminProductController())->update(),
+    'admin-san-pham-an-hien'    => (new AdminProductController())->toggleStatus(),
+    'admin-san-pham-xoa'        => (new AdminProductController())->destroy(),
 };
