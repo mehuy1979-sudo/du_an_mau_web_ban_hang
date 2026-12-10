@@ -457,6 +457,29 @@
     border-color: var(--line-strong);
 }
 
+.admin-badge.is-admin {
+    background: rgba(196, 121, 76, .12);
+    color: #a85d33;
+    border-color: rgba(196, 121, 76, .3);
+}
+
+.admin-self-badge {
+    display: inline-block;
+    margin-left: .35rem;
+    padding: .05rem .4rem;
+    font-size: .6rem;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--jade-deep);
+    border: 1px solid rgba(31, 122, 92, .3);
+    border-radius: 999px;
+}
+
+.btn-icon:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
 .admin-empty {
     text-align: center;
     padding: 2.5rem 1rem;

@@ -18,6 +18,7 @@ require_once './controllers/AdminAuthController.php';
 require_once './controllers/AdminController.php';
 require_once './controllers/AdminCategoryController.php';
 require_once './controllers/AdminProductController.php';
+require_once './controllers/AdminUserController.php';
 
 // Require toàn bộ file Models
 require_once './models/ProductModel.php';
@@ -91,4 +92,9 @@ match ($act) {
     'admin-san-pham-cap-nhat'   => (new AdminProductController())->update(),
     'admin-san-pham-an-hien'    => (new AdminProductController())->toggleStatus(),
     'admin-san-pham-xoa'        => (new AdminProductController())->destroy(),
+
+    // Quản trị người dùng
+    'admin-nguoi-dung'          => (new AdminUserController())->index(),
+    'admin-nguoi-dung-khoa'     => (new AdminUserController())->toggleStatus(),
+    'admin-nguoi-dung-vai-tro'  => (new AdminUserController())->toggleRole(),
 };

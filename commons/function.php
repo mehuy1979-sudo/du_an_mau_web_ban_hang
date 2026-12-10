@@ -89,9 +89,16 @@ function requireAdmin(): void
 {
     startSession();
     if (!isset($_SESSION['admin'])) {
-        setFlash('error', 'Vui lòng đăng nhập bằng tài khoản quản trị.');
+        setFlash('danger', 'Vui lòng đăng nhập bằng tài khoản quản trị.');
         redirect('?act=admin-login');
     }
+}
+
+// ID của quản trị viên đang đăng nhập
+function currentAdminId(): int
+{
+    startSession();
+    return (int) ($_SESSION['admin']['id'] ?? 0);
 }
 
 // ===================== FLASH MESSAGE =====================
