@@ -20,6 +20,7 @@ require_once './controllers/AdminCategoryController.php';
 require_once './controllers/AdminProductController.php';
 require_once './controllers/AdminUserController.php';
 require_once './controllers/AdminOrderController.php';
+require_once './controllers/AdminReviewController.php';
 
 // Require toàn bộ file Models
 require_once './models/ProductModel.php';
@@ -103,4 +104,9 @@ match ($act) {
     'admin-don-hang'            => (new AdminOrderController())->index(),
     'admin-don-hang-chi-tiet'   => (new AdminOrderController())->show(),
     'admin-don-hang-cap-nhat'   => (new AdminOrderController())->updateStatus(),
+
+    // Quản trị đánh giá
+    'admin-danh-gia'            => (new AdminReviewController())->index(),
+    'admin-danh-gia-an-hien'    => (new AdminReviewController())->toggleStatus(),
+    'admin-danh-gia-xoa'        => (new AdminReviewController())->destroy(),
 };

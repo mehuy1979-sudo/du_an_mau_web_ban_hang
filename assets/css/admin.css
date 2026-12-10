@@ -640,6 +640,52 @@
 
 .admin-status-form { margin: 0; }
 
+/* ---------------------------------------------------------------- reviews */
+.admin-review-list {
+    display: grid;
+    gap: 1rem;
+}
+
+.admin-review-item {
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 1rem 1.15rem;
+    background: var(--surface);
+}
+
+.admin-review-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: .5rem;
+}
+
+.admin-review-stars {
+    color: var(--amber);
+    font-size: .9rem;
+    white-space: nowrap;
+}
+
+.admin-review-product { margin: 0 0 .5rem; font-size: .82rem; }
+
+.admin-review-content {
+    margin: 0 0 .75rem;
+    font-size: .9rem;
+    color: var(--ink-soft);
+    line-height: 1.6;
+}
+
+.admin-review-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    border-top: 1px solid var(--line);
+    padding-top: .65rem;
+}
+
 @media (max-width: 767.98px) {
     .admin-form-grid { grid-template-columns: 1fr; }
     .admin-filter-row .form-control,
