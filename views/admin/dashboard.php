@@ -26,6 +26,32 @@ $cards = [
     <?php endforeach; ?>
 </div>
 
+<div class="admin-form-grid">
+    <section class="admin-panel">
+        <h3 class="admin-panel-title">Doanh thu</h3>
+        <p class="admin-revenue"><?= e(formatPrice($stats['revenue'])) ?></p>
+        <p class="text-muted small mb-0">Không tính các đơn đã hủy.</p>
+    </section>
+
+    <section class="admin-panel">
+        <h3 class="admin-panel-title">Đơn theo trạng thái</h3>
+        <ul class="admin-status-overview">
+            <?php
+            $statusLabels = (new OrderModel())->statusLabels();
+            foreach ($statusLabels as $key => $label):
+                [$pillLabel, $tone] = orderStatus($key);
+                ?>
+                <li>
+                    <a href="<?= e(BASE_URL) ?>?act=admin-don-hang&status=<?= e($key) ?>">
+                        <span class="status-pill <?= e($tone) ?>"><?= e($label) ?></span>
+                        <span class="admin-status-count"><?= (int) ($stats['status_counts'][$key] ?? 0) ?></span>
+                    </a>
+                </li>
+            <?php endforeach; ?>
+        </ul>
+    </section>
+</div>
+
 <section class="admin-panel">
     <h3 class="admin-panel-title">Bắt đầu nhanh</h3>
     <ul class="admin-quicklinks">

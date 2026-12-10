@@ -171,6 +171,14 @@ class OrderModel
         return $counts;
     }
 
+    // Tổng doanh thu của các đơn không bị hủy
+    public function revenue(): float
+    {
+        return (float) $this->conn->query(
+            "SELECT COALESCE(SUM(total), 0) FROM orders WHERE status <> 'cancelled'"
+        )->fetchColumn();
+    }
+
     // 1 đơn kèm sản phẩm - dùng cho admin (không giới hạn chủ đơn)
     public function findForAdmin(int $orderId)
     {
