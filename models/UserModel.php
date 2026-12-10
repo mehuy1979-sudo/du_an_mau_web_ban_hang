@@ -9,6 +9,12 @@ class UserModel
         $this->conn = connectDB();
     }
 
+    // Đếm toàn bộ người dùng - dùng cho admin
+    public function countAll(): int
+    {
+        return (int) $this->conn->query("SELECT COUNT(*) FROM users")->fetchColumn();
+    }
+
     public function findByEmail(string $email)
     {
         $sql = "SELECT * FROM users WHERE email = :email LIMIT 1";

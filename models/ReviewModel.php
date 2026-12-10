@@ -9,6 +9,12 @@ class ReviewModel
         $this->conn = connectDB();
     }
 
+    // Đếm toàn bộ đánh giá - dùng cho admin
+    public function countAll(): int
+    {
+        return (int) $this->conn->query("SELECT COUNT(*) FROM reviews")->fetchColumn();
+    }
+
     // Đánh giá đang hiển thị của 1 sản phẩm
     public function getByProduct(int $productId): array
     {

@@ -126,6 +126,12 @@ class ProductModel
         return $stmt->fetchAll();
     }
 
+    // Đếm toàn bộ sản phẩm (mọi trạng thái) - dùng cho admin
+    public function countAll(): int
+    {
+        return (int) $this->conn->query("SELECT COUNT(*) FROM products")->fetchColumn();
+    }
+
     // Đếm tổng số sản phẩm đang bán (lọc theo danh mục, tìm theo từ khóa)
     public function countProducts(int $categoryId = 0, string $keyword = ''): int
     {

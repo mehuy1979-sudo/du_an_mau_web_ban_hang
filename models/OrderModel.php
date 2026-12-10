@@ -89,6 +89,12 @@ class OrderModel
         }
     }
 
+    // Đếm toàn bộ đơn - dùng cho admin
+    public function countAll(): int
+    {
+        return (int) $this->conn->query("SELECT COUNT(*) FROM orders")->fetchColumn();
+    }
+
     // Danh sách đơn của 1 khách (mới nhất trước)
     public function getByUser(int $userId): array
     {

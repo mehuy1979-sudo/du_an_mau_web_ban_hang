@@ -14,6 +14,8 @@ require_once './controllers/ProfileController.php';
 require_once './controllers/CartController.php';
 require_once './controllers/OrderController.php';
 require_once './controllers/ReviewController.php';
+require_once './controllers/AdminAuthController.php';
+require_once './controllers/AdminController.php';
 
 // Require toàn bộ file Models
 require_once './models/ProductModel.php';
@@ -64,4 +66,10 @@ match ($act) {
     'don-hang'              => (new OrderController())->history(),
     'don-hang-chi-tiet'     => (new OrderController())->detail(),
     'huy-don'               => (new OrderController())->cancel(),
+
+    // Quản trị
+    'admin-login'           => (new AdminAuthController())->loginForm(),
+    'admin-login-post'      => (new AdminAuthController())->login(),
+    'admin-logout'          => (new AdminAuthController())->logout(),
+    'admin'                 => (new AdminController())->dashboard(),
 };
