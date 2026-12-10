@@ -63,8 +63,12 @@ class ProductController
         }
 
         $title = $product['name'];
-        $reviewSummary = $this->modelReview->getSummary($id);
-        $reviews = $this->modelReview->getByProduct($id);
+        $reviewSummary  = $this->modelReview->getSummary($id);
+        $reviewBreakdown = $this->modelReview->getBreakdown($id);
+        $reviews        = $this->modelReview->getByProduct($id);
+        $myReview       = isLoggedIn()
+            ? $this->modelReview->findByUserAndProduct($id, (int) currentUser()['id'])
+            : null;
         $relatedProducts = $this->modelProduct->getRelated((int) $product['category_id'], $id, 4);
 
         require_once './views/product/detail.php';

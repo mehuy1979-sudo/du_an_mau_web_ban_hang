@@ -107,6 +107,120 @@ $tone = $toneMap[(int) $product['category_id']] ?? ['liquid' => '#9aa79f', 'bg' 
     <p class="description-body mb-0"><?= e($product['description'] ?? 'Đang cập nhật.') ?></p>
 </section>
 
+<?php
+$reviewTotal = (int) $reviewSummary['total'];
+$breakdown   = $reviewBreakdown ?? [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+$myReview    = $myReview ?? null;
+$myRating    = $myReview ? (int) $myReview['rating'] : 0;
+?>
+<section class="review-section" id="danh-gia">
+    <div class="section-head">
+        <div>
+            <span class="eyebrow">Cảm nhận khách hàng</span>
+            <h2>Đánh giá sản phẩm</h2>
+        </div>
+    </div>
+
+    <div class="row g-4 g-lg-5">
+        <div class="col-lg-4">
+            <div class="review-summary">
+                <div class="review-score">
+                    <strong><?= $reviewTotal > 0 ? e($reviewSummary['avg']) : '0' ?></strong>
+                    <span class="review-score-max">/ 5</span>
+                </div>
+                <span class="stars stars-lg" aria-hidden="true">
+                    <?php for ($i = 1; $i <= 5; $i++): ?>
+                        <?= $i <= $starCount ? '<i class="bi bi-star-fill"></i>' : '<i class="bi bi-star empty"></i>' ?>
+                    <?php endfor; ?>
+                </span>
+                <p class="review-count"><?= $reviewTotal > 0 ? (int) $reviewTotal . ' đánh giá' : 'Chưa có đánh giá nào' ?></p>
+
+                <ul class="review-bars">
+                    <?php foreach ([5, 4, 3, 2, 1] as $star): ?>
+                        <?php
+                        $count = (int) ($breakdown[$star] ?? 0);
+                        $percent = $reviewTotal > 0 ? round($count / $reviewTotal * 100) : 0;
+                        ?>
+                        <li>
+                            <span class="review-bar-label"><?= $star ?> sao</span>
+                            <span class="review-bar-track"><span class="review-bar-fill" style="width: <?= (int) $percent ?>%;"></span></span>
+                            <span class="review-bar-count"><?= $count ?></span>
+                        </li>
+                    <?php endforeach; ?>
+                </ul>
+
+                <a href="#review-form" class="btn btn-dark w-100 mt-4">Viết đánh giá</a>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <?php if (isLoggedIn()): ?>
+                <form class="review-form" id="review-form" action="<?= e(BASE_URL) ?>?act=danh-gia" method="post" novalidate>
+                    <?= csrfField() ?>
+                    <input type="hidden" name="product_id" value="<?= (int) $product['id'] ?>">
+
+                    <h3 class="review-form-title"><?= $myReview ? 'Cập nhật đánh giá của bạn' : 'Chia sẻ cảm nhận của bạn' ?></h3>
+
+                    <div class="review-stars-input" role="radiogroup" aria-label="Chọn số sao">
+                        <?php for ($i = 1; $i <= 5; $i++): ?>
+                            <input type="radio" name="rating" id="rating<?= $i ?>" value="<?= $i ?>"
+                                   <?= $myRating === $i ? 'checked' : '' ?> required>
+                            <label for="rating<?= $i ?>" title="<?= $i ?> sao">
+                                <i class="bi bi-star-fill"></i>
+                                <span class="visually-hidden"><?= $i ?> sao</span>
+                            </label>
+                        <?php endfor; ?>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="reviewContent">Bình luận (không bắt buộc)</label>
+                        <textarea id="reviewContent" name="content" class="form-control" rows="3" maxlength="1000"
+                                  placeholder="Chia sẻ về mùi hương, độ lưu hương, đóng gói..."><?= e($myReview['content'] ?? '') ?></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-dark"><?= $myReview ? 'Cập nhật đánh giá' : 'Gửi đánh giá' ?></button>
+                </form>
+            <?php else: ?>
+                <div class="review-login-prompt">
+                    <i class="bi bi-chat-heart" aria-hidden="true"></i>
+                    <p class="mb-3">Đăng nhập để chia sẻ cảm nhận của bạn về sản phẩm này.</p>
+                    <a href="<?= e(BASE_URL) ?>?act=dang-nhap" class="btn btn-dark">Đăng nhập để đánh giá</a>
+                </div>
+            <?php endif; ?>
+
+            <ul class="review-list">
+                <?php if (empty($reviews)): ?>
+                    <li class="review-empty">Chưa có bình luận nào. Hãy là người đầu tiên đánh giá sản phẩm này.</li>
+                <?php else: ?>
+                    <?php foreach ($reviews as $review): ?>
+                        <?php
+                        $reviewStars = (int) $review['rating'];
+                        $initial = mb_strtoupper(mb_substr($review['user_name'], 0, 1));
+                        ?>
+                        <li class="review-item">
+                            <span class="review-avatar" aria-hidden="true"><?= e($initial) ?></span>
+                            <div class="review-body">
+                                <div class="review-item-head">
+                                    <span class="review-author"><?= e($review['user_name']) ?></span>
+                                    <span class="stars" aria-label="<?= $reviewStars ?> sao">
+                                        <?php for ($i = 1; $i <= 5; $i++): ?>
+                                            <?= $i <= $reviewStars ? '<i class="bi bi-star-fill"></i>' : '<i class="bi bi-star empty"></i>' ?>
+                                        <?php endfor; ?>
+                                    </span>
+                                    <span class="review-date"><?= e(date('d/m/Y', strtotime($review['created_at']))) ?></span>
+                                </div>
+                                <?php if (!empty($review['content'])): ?>
+                                    <p class="review-content mb-0"><?= nl2br(e($review['content'])) ?></p>
+                                <?php endif; ?>
+                            </div>
+                        </li>
+                    <?php endforeach; ?>
+                <?php endif; ?>
+            </ul>
+        </div>
+    </div>
+</section>
+
 <?php if (!empty($relatedProducts)): ?>
     <section class="section-block">
         <div class="section-head">

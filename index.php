@@ -13,6 +13,7 @@ require_once './controllers/AuthController.php';
 require_once './controllers/ProfileController.php';
 require_once './controllers/CartController.php';
 require_once './controllers/OrderController.php';
+require_once './controllers/ReviewController.php';
 
 // Require toàn bộ file Models
 require_once './models/ProductModel.php';
@@ -42,6 +43,9 @@ match ($act) {
     // Sản phẩm (public)
     'san-pham'              => (new ProductController())->Products(),
     'san-pham-chi-tiet'     => (new ProductController())->Detail(),
+
+    // Đánh giá sản phẩm (yêu cầu đăng nhập)
+    'danh-gia'              => (new ReviewController())->store(),
 
     // Hồ sơ cá nhân (yêu cầu đăng nhập)
     'thong-tin'                 => (new ProfileController())->index(),

@@ -36,4 +36,63 @@ class ReviewModel
             'total' => (int) $row['total'],
         ];
     }
+
+    // Số lượng đánh giá theo từng mức sao 5..1 (để vẽ thanh phân bố)
+    public function getBreakdown(int $productId): array
+    {
+        $sql = "SELECT rating, COUNT(*) AS total
+                FROM reviews
+                WHERE product_id = :product_id AND status = 1
+                GROUP BY rating";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':product_id' => $productId]);
+
+        $breakdown = [5 => 0, 4 => 0, 3 => 0, 2 => 0, 1 => 0];
+        foreach ($stmt->fetchAll() as $row) {
+            $rating = (int) $row['rating'];
+            if (isset($breakdown[$rating])) {
+                $breakdown[$rating] = (int) $row['total'];
+            }
+        }
+        return $breakdown;
+    }
+
+    // Đánh giá của 1 người dùng cho 1 sản phẩm (để cho phép sửa thay vì trùng)
+    public function findByUserAndProduct(int $productId, int $userId)
+    {
+        $sql = "SELECT * FROM reviews
+                WHERE product_id = :product_id AND user_id = :user_id
+                LIMIT 1";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->execute([':product_id' => $productId, ':user_id' => $userId]);
+        return $stmt->fetch();
+    }
+
+    // Gửi đánh giá: đã có thì cập nhật, chưa có thì thêm mới
+    public function save(int $productId, int $userId, int $rating, ?string $content): bool
+    {
+        $existing = $this->findByUserAndProduct($productId, $userId);
+
+        if ($existing) {
+            $sql = "UPDATE reviews
+                    SET rating = :rating, content = :content, status = 1, created_at = NOW()
+                    WHERE id = :id";
+            $stmt = $this->conn->prepare($sql);
+            return $stmt->execute([
+                ':rating'  => $rating,
+                ':content' => $content,
+                ':id'      => (int) $existing['id'],
+            ]);
+        }
+
+        $sql = "INSERT INTO reviews (product_id, user_id, rating, content, status)
+                VALUES (:product_id, :user_id, :rating, :content, 1)";
+        $stmt = $this->conn->prepare($sql);
+        return $stmt->execute([
+            ':product_id' => $productId,
+            ':user_id'    => $userId,
+            ':rating'     => $rating,
+            ':content'    => $content,
+        ]);
+    }
 }
