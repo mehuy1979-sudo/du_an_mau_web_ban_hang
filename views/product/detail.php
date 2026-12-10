@@ -162,7 +162,7 @@ $myRating    = $myReview ? (int) $myReview['rating'] : 0;
                     <h3 class="review-form-title"><?= $myReview ? 'Cập nhật đánh giá của bạn' : 'Chia sẻ cảm nhận của bạn' ?></h3>
 
                     <div class="review-stars-input" role="radiogroup" aria-label="Chọn số sao">
-                        <?php for ($i = 1; $i <= 5; $i++): ?>
+                        <?php for ($i = 5; $i >= 1; $i--): ?>
                             <input type="radio" name="rating" id="rating<?= $i ?>" value="<?= $i ?>"
                                    <?= $myRating === $i ? 'checked' : '' ?> required>
                             <label for="rating<?= $i ?>" title="<?= $i ?> sao">
