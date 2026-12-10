@@ -7,11 +7,16 @@
 ## Cài đặt
 1. Đặt project vào thư mục web server (vd Laragon: `C:\laragon\www\web_ban_nuoc_hoa`).
 2. Sửa thông tin DB trong `commons/env.php` (`DB_HOST`, `DB_USERNAME`, `DB_PASSWORD`, `BASE_URL`).
-3. Import database:
+3. Import database (**bắt buộc** dùng `--default-character-set=utf8mb4`, nếu không tiếng Việt sẽ lỗi font):
    ```
-   mysql -u root -e "source database/schema.sql"
-   mysql -u root -e "source database/seed.sql"
+   mysql -u root --default-character-set=utf8mb4 -e "source database/schema.sql"
+   mysql -u root --default-character-set=utf8mb4 -e "source database/seed.sql"
    ```
+
+   > Trên Windows, **không** import bằng cách pipe qua PowerShell
+   > (`Get-Content seed.sql | mysql ...`) vì PowerShell sẽ đổi encoding và biến
+   > tiếng Việt thành `?`. Hãy dùng `source` như trên, hoặc trong MySQL chạy
+   > `SOURCE database/seed.sql;` sau khi đã `SET NAMES utf8mb4;`.
 4. Truy cập `http://localhost/web_ban_nuoc_hoa/`.
 
 ## Tài khoản mẫu

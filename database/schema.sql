@@ -1,5 +1,10 @@
 -- Schema database: web_ban_nuoc_hoa
 -- Charset utf8mb4 để lưu tiếng Việt
+--
+-- QUAN TRỌNG: đặt charset cho session ngay từ đầu để khi import bằng mysql client
+-- trên Windows (mặc định dùng codepage CP850/CP437) tiếng Việt không bị lỗi font.
+SET NAMES utf8mb4;
+SET CHARACTER SET utf8mb4;
 
 CREATE DATABASE IF NOT EXISTS `web_ban_nuoc_hoa`
     CHARACTER SET utf8mb4

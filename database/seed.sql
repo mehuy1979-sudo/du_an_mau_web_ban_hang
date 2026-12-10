@@ -2,6 +2,11 @@
 -- Tài khoản mẫu:
 --   admin@nh.com / 123456  (admin)
 --   user@nh.com  / 123456  (user)
+--
+-- QUAN TRỌNG: đặt charset cho session ngay từ đầu để khi import bằng mysql client
+-- trên Windows (mặc định dùng codepage CP850/CP437) tiếng Việt không bị lỗi font.
+SET NAMES utf8mb4;
+SET CHARACTER SET utf8mb4;
 
 USE `web_ban_nuoc_hoa`;
 
