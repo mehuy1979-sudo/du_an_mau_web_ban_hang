@@ -2,6 +2,7 @@
 $adminAct = $_GET['act'] ?? '';
 $navItems = [
     ['act' => 'admin',          'label' => 'Tổng quan',    'icon' => 'bi-speedometer2'],
+    ['act' => 'admin-thong-ke', 'label' => 'Thống kê',     'icon' => 'bi-bar-chart'],
     ['act' => 'admin-nguoi-dung', 'label' => 'Người dùng',  'icon' => 'bi-people'],
     ['act' => 'admin-danh-muc', 'label' => 'Danh mục',     'icon' => 'bi-tags'],
     ['act' => 'admin-san-pham', 'label' => 'Sản phẩm',     'icon' => 'bi-bag'],

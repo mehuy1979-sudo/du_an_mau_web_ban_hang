@@ -179,6 +179,133 @@ class OrderModel
         )->fetchColumn();
     }
 
+    // Doanh thu theo từng ngày trong N ngày gần nhất (đã bỏ đơn hủy)
+    public function revenueByDay(int $days = 30): array
+    {
+        $days  = max(1, min(365, $days));
+        $start = (new DateTimeImmutable('today'))->sub(new DateInterval('P' . ($days - 1) . 'D'));
+
+        $stmt = $this->conn->prepare(
+            "SELECT DATE(created_at) AS d,
+                    COALESCE(SUM(total), 0) AS revenue,
+                    COUNT(*) AS orders
+             FROM orders
+             WHERE status <> 'cancelled' AND created_at >= :start
+             GROUP BY DATE(created_at)"
+        );
+        $stmt->execute([':start' => $start->format('Y-m-d') . ' 00:00:00']);
+
+        $rows = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $rows[$row['d']] = $row;
+        }
+
+        $series = [];
+        for ($i = 0; $i < $days; $i++) {
+            $day = $start->add(new DateInterval('P' . $i . 'D'));
+            $key = $day->format('Y-m-d');
+            $series[] = [
+                'date'    => $key,
+                'label'   => $day->format('d/m'),
+                'revenue' => isset($rows[$key]) ? (float) $rows[$key]['revenue'] : 0.0,
+                'orders'  => isset($rows[$key]) ? (int) $rows[$key]['orders'] : 0,
+            ];
+        }
+
+        return $series;
+    }
+
+    // Doanh thu theo từng tháng trong N tháng gần nhất (đã bỏ đơn hủy)
+    public function revenueByMonth(int $months = 12): array
+    {
+        $months = max(1, min(36, $months));
+        $start  = (new DateTimeImmutable('first day of this month'))
+            ->sub(new DateInterval('P' . ($months - 1) . 'M'));
+
+        $stmt = $this->conn->prepare(
+            "SELECT DATE_FORMAT(created_at, '%Y-%m') AS m,
+                    COALESCE(SUM(total), 0) AS revenue,
+                    COUNT(*) AS orders
+             FROM orders
+             WHERE status <> 'cancelled' AND created_at >= :start
+             GROUP BY DATE_FORMAT(created_at, '%Y-%m')"
+        );
+        $stmt->execute([':start' => $start->format('Y-m-d') . ' 00:00:00']);
+
+        $rows = [];
+        foreach ($stmt->fetchAll() as $row) {
+            $rows[$row['m']] = $row;
+        }
+
+        $series = [];
+        for ($i = 0; $i < $months; $i++) {
+            $month = $start->add(new DateInterval('P' . $i . 'M'));
+            $key   = $month->format('Y-m');
+            $series[] = [
+                'month'   => $key,
+                'label'   => 'Th ' . $month->format('n/Y'),
+                'revenue' => isset($rows[$key]) ? (float) $rows[$key]['revenue'] : 0.0,
+                'orders'  => isset($rows[$key]) ? (int) $rows[$key]['orders'] : 0,
+            ];
+        }
+
+        return $series;
+    }
+
+    // Các chỉ số tổng hợp phục vụ trang thống kê
+    public function revenueSummary(): array
+    {
+        $sql = "SELECT
+                    COALESCE(SUM(CASE WHEN status <> 'cancelled' AND DATE(created_at) = CURDATE() THEN total END), 0) AS today,
+                    COALESCE(SUM(CASE WHEN status <> 'cancelled' AND created_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01') THEN total END), 0) AS month,
+                    COALESCE(SUM(CASE WHEN status <> 'cancelled' AND created_at >= DATE_FORMAT(CURDATE(), '%Y-01-01') THEN total END), 0) AS year,
+                    COALESCE(SUM(CASE WHEN status <> 'cancelled' THEN total END), 0) AS total,
+                    COALESCE(SUM(CASE WHEN status <> 'cancelled' THEN 1 ELSE 0 END), 0) AS orders,
+                    COALESCE(SUM(CASE WHEN status = 'completed' THEN 1 ELSE 0 END), 0) AS completed,
+                    COALESCE(SUM(CASE WHEN status = 'cancelled' THEN 1 ELSE 0 END), 0) AS cancelled
+                FROM orders";
+        $summary = $this->conn->query($sql)->fetch();
+
+        $orders = (int) $summary['orders'];
+        $summary['avg'] = $orders > 0 ? (float) $summary['total'] / $orders : 0.0;
+
+        return $summary;
+    }
+
+    // Sản phẩm bán chạy nhất (theo số lượng) - đã bỏ đơn hủy
+    public function topProducts(int $limit = 8): array
+    {
+        $sql = "SELECT oi.product_id, oi.name,
+                       SUM(oi.quantity) AS quantity,
+                       SUM(oi.quantity * oi.price) AS revenue
+                FROM order_items oi
+                JOIN orders o ON o.id = oi.order_id
+                WHERE o.status <> 'cancelled'
+                GROUP BY oi.product_id, oi.name
+                ORDER BY quantity DESC, revenue DESC
+                LIMIT :limit";
+        $stmt = $this->conn->prepare($sql);
+        $stmt->bindValue(':limit', max(1, min(50, $limit)), PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll();
+    }
+
+    // Doanh thu theo danh mục sản phẩm - đã bỏ đơn hủy
+    public function revenueByCategory(): array
+    {
+        $sql = "SELECT c.id, c.name,
+                       SUM(oi.quantity) AS quantity,
+                       SUM(oi.quantity * oi.price) AS revenue
+                FROM order_items oi
+                JOIN orders o ON o.id = oi.order_id
+                JOIN products p ON p.id = oi.product_id
+                JOIN categories c ON c.id = p.category_id
+                WHERE o.status <> 'cancelled'
+                GROUP BY c.id, c.name
+                ORDER BY revenue DESC";
+        return $this->conn->query($sql)->fetchAll();
+    }
+
     // 1 đơn kèm sản phẩm - dùng cho admin (không giới hạn chủ đơn)
     public function findForAdmin(int $orderId)
     {

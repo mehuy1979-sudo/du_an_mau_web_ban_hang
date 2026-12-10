@@ -77,6 +77,7 @@ match ($act) {
     'admin-login-post'      => (new AdminAuthController())->login(),
     'admin-logout'          => (new AdminAuthController())->logout(),
     'admin'                 => (new AdminController())->dashboard(),
+    'admin-thong-ke'        => (new AdminController())->statistics(),
 
     // Quản trị danh mục
     'admin-danh-muc'           => (new AdminCategoryController())->index(),

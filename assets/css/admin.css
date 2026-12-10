@@ -673,6 +673,99 @@
     color: var(--ink);
 }
 
+/* ---------------------------------------------------------------- statistics */
+.admin-chart-unit {
+    font-size: .74rem;
+    font-weight: normal;
+    color: var(--ink-muted);
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+.admin-chart {
+    display: flex;
+    align-items: flex-end;
+    gap: .35rem;
+    height: 240px;
+    padding: .5rem .25rem 0;
+    overflow-x: auto;
+}
+
+.admin-chart-col {
+    flex: 1 0 26px;
+    max-width: 70px;
+    height: 100%;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: .35rem;
+}
+
+.admin-chart-bar {
+    display: block;
+    width: 100%;
+    max-width: 34px;
+    background: linear-gradient(180deg, var(--jade) 0%, var(--jade-deep) 100%);
+    border-radius: 3px 3px 0 0;
+    transition: opacity .2s ease;
+}
+
+.admin-chart-col:hover .admin-chart-bar { opacity: .75; }
+
+.admin-chart-label {
+    font-size: .62rem;
+    color: var(--ink-muted);
+    white-space: nowrap;
+    transform: rotate(-45deg);
+    transform-origin: center;
+    margin-top: .15rem;
+}
+
+.admin-cat-revenue {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 1rem;
+}
+
+.admin-cat-revenue-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    font-size: .86rem;
+    margin-bottom: .35rem;
+}
+
+.admin-cat-revenue-head span:last-child {
+    color: var(--ink-soft);
+    font-size: .8rem;
+    white-space: nowrap;
+}
+
+.admin-cat-revenue-bar {
+    height: 8px;
+    background: var(--paper-deep);
+    border-radius: 999px;
+    overflow: hidden;
+}
+
+.admin-cat-revenue-bar span {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, var(--jade) 0%, var(--amber) 100%);
+    border-radius: 999px;
+}
+
+.admin-cat-revenue-qty {
+    display: block;
+    margin-top: .3rem;
+    font-size: .74rem;
+    color: var(--ink-muted);
+}
+
 /* ---------------------------------------------------------------- reviews */
 .admin-review-list {
     display: grid;

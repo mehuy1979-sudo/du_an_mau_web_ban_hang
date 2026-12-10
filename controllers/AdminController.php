@@ -36,4 +36,33 @@ class AdminController
 
         require_once './views/admin/dashboard.php';
     }
+
+    // Thống kê chi tiết: doanh thu theo ngày/tháng, top sản phẩm, theo danh mục
+    public function statistics()
+    {
+        requireAdmin();
+
+        $title = 'Thống kê';
+
+        $range  = getString('range', 'day') === 'month' ? 'month' : 'day';
+        $days   = max(7, min(90, getInt('days', 30)));
+        $months = max(3, min(24, getInt('months', 12)));
+
+        $summary = $this->modelOrder->revenueSummary();
+        $daily   = $this->modelOrder->revenueByDay($days);
+        $monthly = $this->modelOrder->revenueByMonth($months);
+        $top     = $this->modelOrder->topProducts(8);
+        $byCat   = $this->modelOrder->revenueByCategory();
+        $statusCounts = $this->modelOrder->countByStatus();
+        $statusLabels = $this->modelOrder->statusLabels();
+
+        $chart = $range === 'month' ? $monthly : $daily;
+
+        // Chuẩn bị dữ liệu cho chart (đơn vị triệu đồng cho dễ đọc)
+        $chartLabels  = array_column($chart, 'label');
+        $chartRevenue = array_map(fn($row) => round($row['revenue'] / 1000000, 2), $chart);
+        $chartOrders  = array_column($chart, 'orders');
+
+        require_once './views/admin/statistics.php';
+    }
 }
