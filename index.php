@@ -14,6 +14,7 @@ require_once './controllers/ProfileController.php';
 require_once './controllers/CartController.php';
 require_once './controllers/OrderController.php';
 require_once './controllers/ReviewController.php';
+require_once './controllers/ArticleController.php';
 require_once './controllers/AdminAuthController.php';
 require_once './controllers/AdminController.php';
 require_once './controllers/AdminCategoryController.php';
@@ -21,6 +22,8 @@ require_once './controllers/AdminProductController.php';
 require_once './controllers/AdminUserController.php';
 require_once './controllers/AdminOrderController.php';
 require_once './controllers/AdminReviewController.php';
+require_once './controllers/AdminArticleController.php';
+require_once './controllers/AdminCouponController.php';
 
 // Require toàn bộ file Models
 require_once './models/ProductModel.php';
@@ -29,6 +32,8 @@ require_once './models/CategoryModel.php';
 require_once './models/ReviewModel.php';
 require_once './models/CartModel.php';
 require_once './models/OrderModel.php';
+require_once './models/ArticleModel.php';
+require_once './models/CouponModel.php';
 
 // Route
 $act = $_GET['act'] ?? '/';
@@ -54,6 +59,10 @@ match ($act) {
     // Đánh giá sản phẩm (yêu cầu đăng nhập)
     'danh-gia'              => (new ReviewController())->store(),
 
+    // Bài viết (public)
+    'bai-viet'              => (new ArticleController())->index(),
+    'bai-viet-chi-tiet'     => (new ArticleController())->detail(),
+
     // Hồ sơ cá nhân (yêu cầu đăng nhập)
     'thong-tin'                 => (new ProfileController())->index(),
     'thong-tin-cap-nhat'        => (new ProfileController())->update(),
@@ -68,6 +77,8 @@ match ($act) {
     // Đặt hàng (yêu cầu đăng nhập)
     'thanh-toan'            => (new OrderController())->checkout(),
     'dang-dat-hang'         => (new OrderController())->place(),
+    'ap-dung-ma-giam-gia'   => (new OrderController())->applyCoupon(),
+    'xoa-ma-giam-gia'       => (new OrderController())->removeCoupon(),
     'don-hang'              => (new OrderController())->history(),
     'don-hang-chi-tiet'     => (new OrderController())->detail(),
     'huy-don'               => (new OrderController())->cancel(),
@@ -110,4 +121,22 @@ match ($act) {
     'admin-danh-gia'            => (new AdminReviewController())->index(),
     'admin-danh-gia-an-hien'    => (new AdminReviewController())->toggleStatus(),
     'admin-danh-gia-xoa'        => (new AdminReviewController())->destroy(),
+
+    // Quản trị bài viết
+    'admin-bai-viet'            => (new AdminArticleController())->index(),
+    'admin-bai-viet-them'       => (new AdminArticleController())->create(),
+    'admin-bai-viet-luu'        => (new AdminArticleController())->store(),
+    'admin-bai-viet-sua'        => (new AdminArticleController())->edit(),
+    'admin-bai-viet-cap-nhat'   => (new AdminArticleController())->update(),
+    'admin-bai-viet-an-hien'    => (new AdminArticleController())->toggleStatus(),
+    'admin-bai-viet-xoa'        => (new AdminArticleController())->destroy(),
+
+    // Quản trị mã giảm giá
+    'admin-ma-giam-gia'         => (new AdminCouponController())->index(),
+    'admin-ma-giam-gia-them'    => (new AdminCouponController())->create(),
+    'admin-ma-giam-gia-luu'     => (new AdminCouponController())->store(),
+    'admin-ma-giam-gia-sua'     => (new AdminCouponController())->edit(),
+    'admin-ma-giam-gia-cap-nhat' => (new AdminCouponController())->update(),
+    'admin-ma-giam-gia-an-hien' => (new AdminCouponController())->toggleStatus(),
+    'admin-ma-giam-gia-xoa'     => (new AdminCouponController())->destroy(),
 };

@@ -12,7 +12,7 @@ require './views/layout/header.php';
                 và nhận ưu đãi dành riêng cho thành viên.
             </p>
         </div>
-        <p class="mb-0" style="font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; opacity: .5;">
+        <p class="mb-0" style="font-size: .8rem; letter-spacing: 0; opacity: .6;">
             Miễn phí · Không spam
         </p>
     </aside>

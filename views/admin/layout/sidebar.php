@@ -8,6 +8,8 @@ $navItems = [
     ['act' => 'admin-san-pham', 'label' => 'Sản phẩm',     'icon' => 'bi-bag'],
     ['act' => 'admin-don-hang', 'label' => 'Đơn hàng',     'icon' => 'bi-receipt'],
     ['act' => 'admin-danh-gia', 'label' => 'Đánh giá',     'icon' => 'bi-star'],
+    ['act' => 'admin-bai-viet', 'label' => 'Bài viết',     'icon' => 'bi-journal-text'],
+    ['act' => 'admin-ma-giam-gia', 'label' => 'Mã giảm giá', 'icon' => 'bi-ticket-perforated'],
 ];
 ?>
 <aside class="admin-sidebar">

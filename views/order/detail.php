@@ -46,6 +46,17 @@ $canCancel = $order['status'] === 'pending';
                 <?php endforeach; ?>
             </ul>
 
+            <?php $orderSubtotal = 0; foreach ($order['items'] as $item) { $orderSubtotal += (int) $item['price'] * (int) $item['quantity']; } ?>
+            <?php if ((float) ($order['discount'] ?? 0) > 0): ?>
+                <div class="cart-summary-row">
+                    <span>Tạm tính</span>
+                    <span><?= formatPrice($orderSubtotal) ?></span>
+                </div>
+                <div class="cart-summary-row is-discount">
+                    <span>Giảm giá <?php if (!empty($order['coupon_code'])): ?>(<?= e($order['coupon_code']) ?>)<?php endif; ?></span>
+                    <span>-<?= formatPrice($order['discount']) ?></span>
+                </div>
+            <?php endif; ?>
             <div class="cart-summary-row is-total">
                 <span>Tổng cộng</span>
                 <strong><?= formatPrice($order['total']) ?></strong>

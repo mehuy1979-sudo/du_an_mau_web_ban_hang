@@ -21,20 +21,28 @@ class OrderModel
         string $phone,
         string $address,
         ?string $note,
-        array $items
+        array $items,
+        ?string $couponCode = null,
+        float $discount = 0,
+        ?int $couponId = null
     ): int {
         $this->conn->beginTransaction();
 
         try {
-            $total = 0;
+            $subtotal = 0;
             foreach ($items as $item) {
-                $total += (int) $item['price'] * (int) $item['quantity'];
+                $subtotal += (int) $item['price'] * (int) $item['quantity'];
             }
 
+            $discount = (float) max(0, min($discount, $subtotal));
+            $total    = (float) $subtotal - $discount;
+
             $sql = "INSERT INTO orders
-                        (user_id, receiver_name, phone, address, note, payment_method, total, status)
+                        (user_id, receiver_name, phone, address, note, payment_method,
+                         total, coupon_code, discount, status)
                     VALUES
-                        (:user_id, :receiver_name, :phone, :address, :note, 'COD', :total, 'pending')";
+                        (:user_id, :receiver_name, :phone, :address, :note, 'COD',
+                         :total, :coupon_code, :discount, 'pending')";
             $stmt = $this->conn->prepare($sql);
             $stmt->execute([
                 ':user_id'       => $userId,
@@ -43,8 +51,22 @@ class OrderModel
                 ':address'       => $address,
                 ':note'          => $note,
                 ':total'         => $total,
+                ':coupon_code'   => $couponCode,
+                ':discount'      => $discount,
             ]);
             $orderId = (int) $this->conn->lastInsertId();
+
+            // Tăng lượt dùng mã trong cùng transaction; nếu mã vừa hết lượt thì hủy cả đơn
+            if ($couponId !== null) {
+                $increment = $this->conn->prepare(
+                    "UPDATE coupons SET used_count = used_count + 1
+                     WHERE id = :id AND (usage_limit IS NULL OR used_count < usage_limit)"
+                );
+                $increment->execute([':id' => $couponId]);
+                if ($increment->rowCount() === 0) {
+                    throw new RuntimeException('Mã giảm giá đã hết lượt sử dụng. Vui lòng bỏ mã và đặt lại.');
+                }
+            }
 
             $insertItem = $this->conn->prepare(
                 "INSERT INTO order_items (order_id, product_id, name, price, quantity)
@@ -355,14 +377,17 @@ class OrderModel
     {
         $this->conn->beginTransaction();
         try {
-            $stmt = $this->conn->prepare("SELECT status FROM orders WHERE id = :id FOR UPDATE");
+            $stmt = $this->conn->prepare("SELECT status, coupon_code FROM orders WHERE id = :id FOR UPDATE");
             $stmt->execute([':id' => $orderId]);
-            $current = $stmt->fetchColumn();
+            $row = $stmt->fetch();
 
-            if ($current === false) {
+            if (!$row) {
                 $this->conn->rollBack();
                 return [false, 'Đơn hàng không tồn tại.'];
             }
+            $current    = $row['status'];
+            $couponCode = $row['coupon_code'] ?? null;
+
             if (!in_array($newStatus, $this->nextStatuses($current), true)) {
                 $this->conn->rollBack();
                 return [false, 'Không thể chuyển đơn sang trạng thái này.'];
@@ -386,6 +411,13 @@ class OrderModel
 
             $update = $this->conn->prepare("UPDATE orders SET status = :status WHERE id = :id");
             $update->execute([':status' => $newStatus, ':id' => $orderId]);
+
+            // Hủy đơn thì trả lại lượt dùng của mã giảm giá
+            if ($newStatus === 'cancelled' && !empty($couponCode)) {
+                $this->conn->prepare(
+                    "UPDATE coupons SET used_count = GREATEST(used_count - 1, 0) WHERE code = :code"
+                )->execute([':code' => $couponCode]);
+            }
 
             $this->conn->commit();
             return [true, ''];
@@ -444,15 +476,16 @@ class OrderModel
         try {
             // Khóa dòng đơn để 2 request hủy đồng thời không hoàn kho 2 lần
             $stmt = $this->conn->prepare(
-                "SELECT status FROM orders WHERE id = :id AND user_id = :user_id FOR UPDATE"
+                "SELECT status, coupon_code FROM orders WHERE id = :id AND user_id = :user_id FOR UPDATE"
             );
             $stmt->execute([':id' => $orderId, ':user_id' => $userId]);
-            $status = $stmt->fetchColumn();
+            $row = $stmt->fetch();
 
-            if ($status !== 'pending') {
+            if (!$row || $row['status'] !== 'pending') {
                 $this->conn->rollBack();
                 return false;
             }
+            $couponCode = $row['coupon_code'] ?? null;
 
             $items = $this->conn->prepare(
                 "SELECT product_id, quantity FROM order_items WHERE order_id = :order_id"
@@ -474,6 +507,12 @@ class OrderModel
                 "UPDATE orders SET status = 'cancelled' WHERE id = :id AND user_id = :user_id"
             );
             $update->execute([':id' => $orderId, ':user_id' => $userId]);
+
+            if (!empty($couponCode)) {
+                $this->conn->prepare(
+                    "UPDATE coupons SET used_count = GREATEST(used_count - 1, 0) WHERE code = :code"
+                )->execute([':code' => $couponCode]);
+            }
 
             $this->conn->commit();
             return true;

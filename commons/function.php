@@ -332,6 +332,93 @@ function renderPagination(array $pagination, string $act): void
     echo '</ul></nav>';
 }
 
+// ===================== BÀI VIẾT / MÃ GIẢM GIÁ =====================
+
+// Chuyển tiêu đề tiếng Việt thành slug URL: "Nước hoa mùa hè" -> "nuoc-hoa-mua-he"
+function slugify(string $text): string
+{
+    $text = mb_strtolower(trim($text), 'UTF-8');
+
+    $map = [
+        'a' => ['á', 'à', 'ả', 'ã', 'ạ', 'ă', 'ắ', 'ằ', 'ẳ', 'ẵ', 'ặ', 'â', 'ấ', 'ầ', 'ẩ', 'ẫ', 'ậ'],
+        'e' => ['é', 'è', 'ẻ', 'ẽ', 'ẹ', 'ê', 'ế', 'ề', 'ể', 'ễ', 'ệ'],
+        'i' => ['í', 'ì', 'ỉ', 'ĩ', 'ị'],
+        'o' => ['ó', 'ò', 'ỏ', 'õ', 'ọ', 'ô', 'ố', 'ồ', 'ổ', 'ỗ', 'ộ', 'ơ', 'ớ', 'ờ', 'ở', 'ỡ', 'ợ'],
+        'u' => ['ú', 'ù', 'ủ', 'ũ', 'ụ', 'ư', 'ứ', 'ừ', 'ử', 'ữ', 'ự'],
+        'y' => ['ý', 'ỳ', 'ỷ', 'ỹ', 'ỵ'],
+        'd' => ['đ'],
+    ];
+    $search  = [];
+    $replace = [];
+    foreach ($map as $ascii => $chars) {
+        foreach ($chars as $char) {
+            $search[]  = $char;
+            $replace[] = $ascii;
+        }
+    }
+    $text = str_replace($search, $replace, $text);
+
+    $text = preg_replace('/[^a-z0-9]+/', '-', $text) ?? '';
+    return trim($text, '-');
+}
+
+// Mô tả ngắn gọn một mã giảm giá để hiển thị ở trang quản trị / thanh toán
+function couponLabel(array $coupon): string
+{
+    if (($coupon['type'] ?? '') === 'fixed') {
+        return 'Giảm ' . formatPrice($coupon['value']);
+    }
+    $label = 'Giảm ' . rtrim(rtrim(number_format((float) $coupon['value'], 2, ',', '.'), '0'), ',') . '%';
+    if (!empty($coupon['max_discount'])) {
+        $label .= ' (tối đa ' . formatPrice($coupon['max_discount']) . ')';
+    }
+    return $label;
+}
+
+// Render nội dung bài viết đơn giản: "## " -> h2, "- " -> ul/li, còn lại -> p
+function renderArticleContent(string $content): string
+{
+    $lines = preg_split('/\r\n|\r|\n/', $content) ?: [];
+    $html = '';
+    $inList = false;
+
+    foreach ($lines as $line) {
+        $line = rtrim($line);
+        if (trim($line) === '') {
+            if ($inList) {
+                $html .= '</ul>';
+                $inList = false;
+            }
+            continue;
+        }
+
+        if (str_starts_with($line, '## ')) {
+            if ($inList) {
+                $html .= '</ul>';
+                $inList = false;
+            }
+            $html .= '<h2>' . e(substr($line, 3)) . '</h2>';
+        } elseif (str_starts_with($line, '- ')) {
+            if (!$inList) {
+                $html .= '<ul>';
+                $inList = true;
+            }
+            $html .= '<li>' . e(substr($line, 2)) . '</li>';
+        } else {
+            if ($inList) {
+                $html .= '</ul>';
+                $inList = false;
+            }
+            $html .= '<p>' . e($line) . '</p>';
+        }
+    }
+
+    if ($inList) {
+        $html .= '</ul>';
+    }
+    return $html;
+}
+
 /**
  * In ảnh sản phẩm nếu có file thật, ngược lại in chai nước hoa placeholder.
  */

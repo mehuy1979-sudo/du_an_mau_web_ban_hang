@@ -43,6 +43,19 @@ $currentIdx = $flowIndex[$order['status']] ?? -1;
                         <?php endforeach; ?>
                     </tbody>
                     <tfoot>
+                        <?php if ((float) ($order['discount'] ?? 0) > 0): ?>
+                            <?php $adminSubtotal = 0; foreach ($order['items'] as $item) { $adminSubtotal += (int) $item['price'] * (int) $item['quantity']; } ?>
+                            <tr>
+                                <th colspan="3" class="text-end">Tạm tính</th>
+                                <th class="text-end"><?= e(formatPrice($adminSubtotal)) ?></th>
+                            </tr>
+                            <tr>
+                                <th colspan="3" class="text-end">
+                                    Giảm giá<?php if (!empty($order['coupon_code'])): ?> (<?= e($order['coupon_code']) ?>)<?php endif; ?>
+                                </th>
+                                <th class="text-end text-success">-<?= e(formatPrice($order['discount'])) ?></th>
+                            </tr>
+                        <?php endif; ?>
                         <tr>
                             <th colspan="3" class="text-end">Tổng cộng</th>
                             <th class="text-end"><?= e(formatPrice($order['total'])) ?></th>

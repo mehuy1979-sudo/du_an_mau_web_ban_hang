@@ -6,6 +6,7 @@ class OrderController
     public $modelUser;
     public $modelProduct;
     public $modelOrder;
+    public $modelCoupon;
     public $errors = [];
 
     public function __construct()
@@ -14,6 +15,7 @@ class OrderController
         $this->modelUser    = new UserModel();
         $this->modelProduct = new ProductModel();
         $this->modelOrder   = new OrderModel();
+        $this->modelCoupon  = new CouponModel();
     }
 
     // Bước 1: hiển thị form, điền sẵn từ hồ sơ
@@ -44,6 +46,10 @@ class OrderController
         $receiverPhone   = postString('receiver_phone', $user['phone'] ?? '');
         $receiverAddress = postString('receiver_address', $user['address'] ?? '');
         $note            = postString('note');
+
+        // Mã giảm giá đang chọn (lưu trong session giữa 2 lần tải trang)
+        [$coupon, $discount, $couponCode, $couponError] = $this->couponContext($total);
+        $grandTotal = max(0, $total - $discount);
 
         $validItems = [];
         foreach ($items as $item) {
@@ -104,11 +110,24 @@ class OrderController
             foreach ($items as $item) {
                 $total += (int) $item['price'] * (int) $item['quantity'];
             }
+            [$coupon, $discount, $couponCode, $couponError] = $this->couponContext($total);
+            $grandTotal = max(0, $total - $discount);
             $user = $this->modelUser->findById($userId);
             $hasInvalid = true;
             $title = 'Đặt hàng';
             require_once './views/order/checkout.php';
             return;
+        }
+
+        // Tính lại mã giảm giá trên đúng các sản phẩm sẽ đặt
+        $subtotal = 0;
+        foreach ($validItems as $item) {
+            $subtotal += (int) $item['price'] * (int) $item['quantity'];
+        }
+        [$coupon, $discount, $couponCode, $couponError] = $this->couponContext($subtotal);
+        if ($couponError !== '') {
+            setFlash('warning', $couponError . ' Vui lòng kiểm tra lại mã giảm giá.');
+            redirect('?act=thanh-toan');
         }
 
         try {
@@ -118,15 +137,69 @@ class OrderController
                 $receiverPhone,
                 $receiverAddress,
                 $note !== '' ? $note : null,
-                $validItems
+                $validItems,
+                $couponCode !== '' ? $couponCode : null,
+                $discount,
+                $coupon ? (int) $coupon['id'] : null
             );
         } catch (Throwable $e) {
             setFlash('danger', $e->getMessage());
             redirect('?act=thanh-toan');
         }
 
+        unset($_SESSION['checkout_coupon']);
         setFlash('success', 'Đặt hàng thành công. Chúng tôi sẽ liên hệ xác nhận đơn #' . $orderId . '.');
         redirect('?act=don-hang-chi-tiet&id=' . $orderId);
+    }
+
+    // Áp dụng mã giảm giá cho lần thanh toán hiện tại
+    public function applyCoupon()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('?act=thanh-toan');
+        }
+        verifyCsrf();
+        requireLogin();
+
+        $code = strtoupper(postString('coupon_code'));
+        if ($code === '') {
+            setFlash('warning', 'Vui lòng nhập mã giảm giá.');
+            redirect('?act=thanh-toan');
+        }
+
+        $userId = (int) currentUser()['id'];
+        $items  = $this->modelCart->getItems($userId);
+        if (!$items) {
+            redirect('?act=gio-hang');
+        }
+
+        $subtotal = 0;
+        foreach ($items as $item) {
+            $subtotal += (int) $item['price'] * (int) $item['quantity'];
+        }
+
+        $result = $this->modelCoupon->validateForOrder($code, $subtotal);
+        if ($result['error'] !== '') {
+            unset($_SESSION['checkout_coupon']);
+            setFlash('danger', $result['error']);
+        } else {
+            $_SESSION['checkout_coupon'] = $code;
+            setFlash('success', 'Đã áp dụng mã ' . $code . ': giảm ' . formatPrice($result['discount']) . '.');
+        }
+
+        redirect('?act=thanh-toan');
+    }
+
+    // Bỏ mã giảm giá khỏi lần thanh toán hiện tại
+    public function removeCoupon()
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            redirect('?act=thanh-toan');
+        }
+        verifyCsrf();
+
+        unset($_SESSION['checkout_coupon']);
+        redirect('?act=thanh-toan');
     }
 
     // Lịch sử đơn hàng của khách
@@ -178,5 +251,29 @@ class OrderController
         }
 
         redirect('?act=don-hang-chi-tiet&id=' . $orderId);
+    }
+
+    /**
+     * Đọc mã đang chọn trong session và kiểm tra với tạm tính hiện tại.
+     * Mã không còn hợp lệ sẽ bị xóa khỏi session.
+     *
+     * @return array{0: ?array, 1: float, 2: string, 3: string}
+     */
+    private function couponContext(float $subtotal): array
+    {
+        startSession();
+        $code = (string) ($_SESSION['checkout_coupon'] ?? '');
+
+        if ($code === '') {
+            return [null, 0.0, '', ''];
+        }
+
+        $result = $this->modelCoupon->validateForOrder($code, $subtotal);
+        if ($result['error'] !== '') {
+            unset($_SESSION['checkout_coupon']);
+            return [null, 0.0, '', $result['error']];
+        }
+
+        return [$result['coupon'], (float) $result['discount'], $code, ''];
     }
 }

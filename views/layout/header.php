@@ -4,6 +4,7 @@ $currentUser = currentUser();
 $currentAct = $_GET['act'] ?? '/';
 $isHome = $currentAct === '/' || $currentAct === '';
 $isProducts = in_array($currentAct, ['san-pham', 'san-pham-chi-tiet'], true);
+$isArticles = in_array($currentAct, ['bai-viet', 'bai-viet-chi-tiet'], true);
 $isOrders = in_array($currentAct, ['don-hang', 'don-hang-chi-tiet'], true);
 ?>
 <!DOCTYPE html>
@@ -15,7 +16,7 @@ $isOrders = in_array($currentAct, ['don-hang', 'don-hang-chi-tiet'], true);
     <meta name="description" content="Perfume Shop — tuyển chọn nước hoa chính hãng từ những nhà nước hoa lâu đời. Thanh toán khi nhận hàng trên toàn quốc.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&family=Spectral:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
     <link href="<?= e(BASE_URL) ?>assets/css/style.css" rel="stylesheet">
@@ -25,7 +26,7 @@ $isOrders = in_array($currentAct, ['don-hang', 'don-hang-chi-tiet'], true);
 <nav class="navbar navbar-expand-lg site-nav">
     <div class="container">
         <a class="navbar-brand" href="<?= e(BASE_URL) ?>?act=/">
-            Perfume Shop <span class="brand-mark">Est. 2026</span>
+            Perfume Shop <span class="brand-mark">TP. Hồ Chí Minh</span>
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
@@ -42,6 +43,9 @@ $isOrders = in_array($currentAct, ['don-hang', 'don-hang-chi-tiet'], true);
                     <a class="nav-link <?= $isProducts ? 'active' : '' ?>" href="<?= e(BASE_URL) ?>?act=san-pham">Bộ sưu tập</a>
                 </li>
                 <li class="nav-item">
+                    <a class="nav-link <?= $isArticles ? 'active' : '' ?>" href="<?= e(BASE_URL) ?>?act=bai-viet">Bài viết</a>
+                </li>
+                <li class="nav-item">
                     <a class="nav-link <?= $isOrders ? 'active' : '' ?>" href="<?= e(BASE_URL) ?>?act=don-hang">Đơn hàng</a>
                 </li>
             </ul>
@@ -50,7 +54,7 @@ $isOrders = in_array($currentAct, ['don-hang', 'don-hang-chi-tiet'], true);
                 <input type="hidden" name="act" value="san-pham">
                 <label class="visually-hidden" for="navKeyword">Tìm sản phẩm</label>
                 <input id="navKeyword" type="search" name="keyword"
-                       placeholder="Tìm theo tên hoặc thương hiệu"
+                       placeholder="Tìm nước hoa"
                        value="<?= e($_GET['keyword'] ?? '') ?>">
                 <button type="submit" aria-label="Tìm kiếm"><i class="bi bi-search"></i></button>
             </form>

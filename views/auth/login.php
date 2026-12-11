@@ -12,7 +12,7 @@ require './views/layout/header.php';
                 mùi hương phù hợp.
             </p>
         </div>
-        <p class="mb-0" style="font-size: .68rem; letter-spacing: .16em; text-transform: uppercase; opacity: .5;">
+        <p class="mb-0" style="font-size: .8rem; letter-spacing: 0; opacity: .6;">
             Chính hãng · COD · Toàn quốc
         </p>
     </aside>

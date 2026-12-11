@@ -14,6 +14,8 @@ USE `web_ban_nuoc_hoa`;
 
 SET FOREIGN_KEY_CHECKS = 0;
 
+DROP TABLE IF EXISTS `articles`;
+DROP TABLE IF EXISTS `coupons`;
 DROP TABLE IF EXISTS `reviews`;
 DROP TABLE IF EXISTS `order_items`;
 DROP TABLE IF EXISTS `orders`;
@@ -86,6 +88,8 @@ CREATE TABLE `orders` (
     `note`           VARCHAR(255) DEFAULT NULL,
     `payment_method` VARCHAR(20)  NOT NULL DEFAULT 'COD',
     `total`          DECIMAL(12, 0) NOT NULL DEFAULT 0,
+    `coupon_code`    VARCHAR(50)  DEFAULT NULL COMMENT 'Mã giảm giá đã áp dụng',
+    `discount`       DECIMAL(12, 0) NOT NULL DEFAULT 0 COMMENT 'Số tiền được giảm',
     `status`         ENUM('pending', 'confirmed', 'shipping', 'completed', 'cancelled')
                      NOT NULL DEFAULT 'pending',
     `created_at`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -127,4 +131,37 @@ CREATE TABLE `reviews` (
         REFERENCES `products` (`id`) ON DELETE CASCADE ON UPDATE CASCADE,
     CONSTRAINT `fk_reviews_user` FOREIGN KEY (`user_id`)
         REFERENCES `users` (`id`) ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `articles` (
+    `id`         INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `title`      VARCHAR(200) NOT NULL,
+    `slug`       VARCHAR(220) NOT NULL,
+    `excerpt`    VARCHAR(300) DEFAULT NULL,
+    `content`    MEDIUMTEXT NOT NULL,
+    `image`      VARCHAR(255) DEFAULT NULL,
+    `status`     TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1: xuất bản, 0: ẩn',
+    `created_at` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_at` DATETIME DEFAULT NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_articles_slug` (`slug`),
+    KEY `idx_articles_status` (`status`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE `coupons` (
+    `id`           INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    `code`         VARCHAR(50) NOT NULL,
+    `type`         ENUM('percent', 'fixed') NOT NULL DEFAULT 'percent'
+                   COMMENT 'percent: giảm theo %, fixed: giảm số tiền',
+    `value`        DECIMAL(12, 0) NOT NULL,
+    `min_order`    DECIMAL(12, 0) NOT NULL DEFAULT 0,
+    `max_discount` DECIMAL(12, 0) DEFAULT NULL COMMENT 'Mức giảm tối đa cho loại percent',
+    `usage_limit`  INT UNSIGNED DEFAULT NULL COMMENT 'NULL = không giới hạn',
+    `used_count`   INT UNSIGNED NOT NULL DEFAULT 0,
+    `starts_at`    DATETIME DEFAULT NULL,
+    `ends_at`      DATETIME DEFAULT NULL,
+    `status`       TINYINT(1) NOT NULL DEFAULT 1 COMMENT '1: đang bật, 0: tắt',
+    `created_at`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_coupons_code` (`code`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

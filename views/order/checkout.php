@@ -92,9 +92,49 @@ require './views/layout/header.php';
                     <?php endforeach; ?>
                 </ul>
 
+                <div class="coupon-box">
+                    <label class="form-label" for="couponCode">Mã giảm giá</label>
+                    <?php if (!empty($coupon)): ?>
+                        <div class="coupon-applied">
+                            <span>
+                                <i class="bi bi-ticket-perforated"></i>
+                                <strong><?= e($couponCode) ?></strong>
+                                <small><?= e(couponLabel($coupon)) ?></small>
+                            </span>
+                            <button type="submit" class="coupon-remove" name="coupon_action" value="remove"
+                                    formaction="<?= e(BASE_URL) ?>?act=xoa-ma-giam-gia"
+                                    formnovalidate title="Bỏ mã giảm giá">
+                                <i class="bi bi-x-lg"></i>
+                            </button>
+                        </div>
+                    <?php else: ?>
+                        <div class="coupon-input">
+                            <input type="text" id="couponCode" name="coupon_code" class="form-control text-uppercase"
+                                   placeholder="Nhập mã giảm giá" autocomplete="off"
+                                   value="<?= e($couponCode ?? '') ?>">
+                            <button type="submit" class="btn btn-outline-dark"
+                                    formaction="<?= e(BASE_URL) ?>?act=ap-dung-ma-giam-gia"
+                                    formnovalidate>Áp dụng</button>
+                        </div>
+                        <?php if (!empty($couponError)): ?>
+                            <p class="coupon-error"><i class="bi bi-exclamation-circle"></i> <?= e($couponError) ?></p>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                </div>
+
+                <div class="cart-summary-row">
+                    <span>Tạm tính</span>
+                    <span><?= formatPrice($total) ?></span>
+                </div>
+                <?php if (!empty($discount) && $discount > 0): ?>
+                    <div class="cart-summary-row is-discount">
+                        <span>Giảm giá <?php if (!empty($couponCode)): ?>(<?= e($couponCode) ?>)<?php endif; ?></span>
+                        <span>-<?= formatPrice($discount) ?></span>
+                    </div>
+                <?php endif; ?>
                 <div class="cart-summary-row is-total">
                     <span>Tổng cộng</span>
-                    <strong><?= formatPrice($total) ?></strong>
+                    <strong><?= formatPrice($grandTotal ?? $total) ?></strong>
                 </div>
 
                 <button type="submit" class="btn btn-dark w-100 mt-4">

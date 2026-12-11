@@ -7,11 +7,11 @@
             <div class="col-lg-5">
                 <span class="footer-mark">Perfume Shop</span>
                 <p class="mb-3" style="max-width: 32rem;">
-                    Tuyển chọn nước hoa chính hãng từ những nhà nước hoa lâu đời.
-                    Mỗi chai là một câu chuyện — chúng tôi giúp bạn tìm đúng câu chuyện của mình.
+                    Nước hoa chính hãng, chọn lọc từ những nhà nước hoa lâu đời.
+                    Giao toàn quốc, khách nhận hàng rồi mới thanh toán.
                 </p>
-                <p class="mb-0" style="font-size: .72rem; letter-spacing: .1em; text-transform: uppercase; color: var(--amber);">
-                    Thanh toán khi nhận hàng (COD) — toàn quốc
+                <p class="mb-0" style="font-size: .8rem; letter-spacing: 0; color: var(--amber);">
+                    Thanh toán khi nhận hàng (COD), giao toàn quốc
                 </p>
             </div>
 
@@ -23,6 +23,7 @@
                     <li><a href="<?= e(BASE_URL) ?>?act=san-pham&category=1">Nước hoa nam</a></li>
                     <li><a href="<?= e(BASE_URL) ?>?act=san-pham&category=2">Nước hoa nữ</a></li>
                     <li><a href="<?= e(BASE_URL) ?>?act=san-pham&category=3">Unisex</a></li>
+                    <li><a href="<?= e(BASE_URL) ?>?act=bai-viet">Bài viết</a></li>
                 </ul>
             </div>
 
@@ -48,7 +49,7 @@
 
         <div class="footer-bottom">
             <span>&copy; <?= date('Y') ?> Perfume Shop</span>
-            <span>Hương thơm, được tuyển chọn.</span>
+            <span>Hotline 1900 0000, 8:00 – 21:00 hằng ngày</span>
         </div>
     </div>
 </footer>

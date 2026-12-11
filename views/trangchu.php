@@ -6,11 +6,11 @@ require './views/layout/header.php';
 <section class="hero">
     <div class="row align-items-center g-4 g-lg-5">
         <div class="col-lg-7">
-            <span class="eyebrow">Bộ sưu tập 2026</span>
+            <span class="eyebrow">Nước hoa chính hãng</span>
             <h1>Hương thơm là<br><em>chữ ký</em> của riêng bạn.</h1>
             <p class="hero-lead">
-                Tuyển chọn nước hoa chính hãng từ những nhà nước hoa lâu đời.
-                Mỗi chai là một câu chuyện — chúng tôi giúp bạn tìm đúng câu chuyện của mình.
+                16 chai nước hoa chính hãng cho công việc, buổi hẹn và quà tặng.
+                Đặt online, nhận hàng rồi mới trả tiền.
             </p>
             <div class="d-flex flex-wrap gap-3">
                 <a href="<?= e(BASE_URL) ?>?act=san-pham" class="btn btn-dark btn-lg">Khám phá bộ sưu tập</a>
