@@ -26,7 +26,7 @@ $isOrders = in_array($currentAct, ['don-hang', 'don-hang-chi-tiet'], true);
 <nav class="navbar navbar-expand-lg site-nav">
     <div class="container">
         <a class="navbar-brand" href="<?= e(BASE_URL) ?>?act=/">
-            Perfume Shop <span class="brand-mark">TP. Hồ Chí Minh</span>
+            Perfume Shop <span class="brand-mark">TP. Hà Nội</span>
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"

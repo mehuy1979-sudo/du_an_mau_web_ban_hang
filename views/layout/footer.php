@@ -42,7 +42,7 @@
                 <ul class="footer-list">
                     <li><a href="tel:19000000">1900 0000</a></li>
                     <li><a href="mailto:contact@nh.com">contact@nh.com</a></li>
-                    <li>Hồ Chí Minh, Việt Nam</li>
+                    <li>Hà Nội, Việt Nam</li>
                 </ul>
             </div>
         </div>

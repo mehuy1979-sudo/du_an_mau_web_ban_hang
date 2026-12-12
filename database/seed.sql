@@ -30,11 +30,11 @@ SET FOREIGN_KEY_CHECKS = 1;
 -- 1. NGƯỜI DÙNG (1 admin, 6 khách hàng hoạt động, 1 tài khoản khóa)
 -- =====================================================================
 INSERT INTO `users` (`name`, `email`, `password`, `phone`, `address`, `role`, `status`, `created_at`) VALUES
-('Quản trị viên', 'admin@nh.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0901000001', '72 Lê Thánh Tôn, Quận 1, TP. Hồ Chí Minh', 'admin', 1, DATE_SUB(NOW(), INTERVAL 180 DAY)),
-('Nguyễn Văn An', 'user@nh.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0912345678', '145 Phố Huế, Quận Hai Bà Trưng, Hà Nội', 'user', 1, DATE_SUB(NOW(), INTERVAL 120 DAY)),
-('Trần Thị Minh Thư', 'minhthu.tran@gmail.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0938456123', '28 Nguyễn Đình Chiểu, Quận 3, TP. Hồ Chí Minh', 'user', 1, DATE_SUB(NOW(), INTERVAL 95 DAY)),
+('Quản trị viên', 'admin@nh.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0901000001', '72 Hàng Bài, Quận Hoàn Kiếm, TP. Hà Nội', 'admin', 1, DATE_SUB(NOW(), INTERVAL 180 DAY)),
+('Nguyễn Văn An', 'user@nh.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0912345678', '145 Phố Huế, Quận Hai Bà Trưng, TP. Hà Nội', 'user', 1, DATE_SUB(NOW(), INTERVAL 120 DAY)),
+('Trần Thị Minh Thư', 'minhthu.tran@gmail.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0938456123', '28 Lò Đúc, Quận Hai Bà Trưng, TP. Hà Nội', 'user', 1, DATE_SUB(NOW(), INTERVAL 95 DAY)),
 ('Lê Hoàng Nam', 'hoangnam.le@gmail.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0905678234', '88 Bạch Đằng, Quận Hải Châu, Đà Nẵng', 'user', 1, DATE_SUB(NOW(), INTERVAL 75 DAY)),
-('Phạm Ngọc Linh', 'ngoclinh.pham@gmail.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0987234561', '52 Kim Mã, Quận Ba Đình, Hà Nội', 'user', 1, DATE_SUB(NOW(), INTERVAL 50 DAY)),
+('Phạm Ngọc Linh', 'ngoclinh.pham@gmail.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0987234561', '52 Kim Mã, Quận Ba Đình, TP. Hà Nội', 'user', 1, DATE_SUB(NOW(), INTERVAL 50 DAY)),
 ('Võ Quốc Bảo', 'quocbao.vo@gmail.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0918765432', '19 Hòa Bình, Quận Ninh Kiều, Cần Thơ', 'user', 1, DATE_SUB(NOW(), INTERVAL 35 DAY)),
 ('Đặng Khánh Vy', 'khanhvy.dang@gmail.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0976543219', '104 Lạch Tray, Quận Ngô Quyền, Hải Phòng', 'user', 1, DATE_SUB(NOW(), INTERVAL 18 DAY)),
 ('Bùi Đức Thịnh', 'ducthinh.bui@gmail.com', '$2y$10$m53mueida75.e2hE2TNoC.oeeJzrbEJZ7mZn4BpQF9MTYOTmp3hya', '0944112233', '210 Đại lộ Bình Dương, TP. Thủ Dầu Một, Bình Dương', 'user', 0, DATE_SUB(NOW(), INTERVAL 60 DAY));
@@ -123,29 +123,29 @@ INSERT INTO `products` (`category_id`, `name`, `brand`, `price`, `volume_ml`, `s
 -- =====================================================================
 INSERT INTO `orders` (`user_id`, `receiver_name`, `phone`, `address`, `note`, `payment_method`, `total`, `status`, `created_at`) VALUES
 -- Đơn 1: 85 ngày trước - hoàn tất (user 2)
-(2, 'Nguyễn Văn An', '0912345678', '145 Phố Huế, Quận Hai Bà Trưng, Hà Nội', 'Giao giờ hành chính giúp mình.', 'COD', 6700000, 'completed', DATE_SUB(NOW(), INTERVAL 85 DAY)),
+(2, 'Nguyễn Văn An', '0912345678', '145 Phố Huế, Quận Hai Bà Trưng, TP. Hà Nội', 'Giao giờ hành chính giúp mình.', 'COD', 6700000, 'completed', DATE_SUB(NOW(), INTERVAL 85 DAY)),
 -- Đơn 2: 62 ngày trước - hoàn tất (user 3)
-(3, 'Trần Thị Minh Thư', '0938456123', '28 Nguyễn Đình Chiểu, Quận 3, TP. Hồ Chí Minh', 'Gói quà kèm thiệp chúc mừng.', 'COD', 7300000, 'completed', DATE_SUB(NOW(), INTERVAL 62 DAY)),
+(3, 'Trần Thị Minh Thư', '0938456123', '28 Lò Đúc, Quận Hai Bà Trưng, TP. Hà Nội', 'Gói quà kèm thiệp chúc mừng.', 'COD', 7300000, 'completed', DATE_SUB(NOW(), INTERVAL 62 DAY)),
 -- Đơn 3: 45 ngày trước - hoàn tất (user 4)
 (4, 'Lê Hoàng Nam', '0905678234', '88 Bạch Đằng, Quận Hải Châu, Đà Nẵng', NULL, 'COD', 7800000, 'completed', DATE_SUB(NOW(), INTERVAL 45 DAY)),
 -- Đơn 4: 28 ngày trước - hoàn tất (user 5)
-(5, 'Phạm Ngọc Linh', '0987234561', '52 Kim Mã, Quận Ba Đình, Hà Nội', 'Gọi trước khi giao 15 phút.', 'COD', 6450000, 'completed', DATE_SUB(NOW(), INTERVAL 28 DAY)),
+(5, 'Phạm Ngọc Linh', '0987234561', '52 Kim Mã, Quận Ba Đình, TP. Hà Nội', 'Gọi trước khi giao 15 phút.', 'COD', 6450000, 'completed', DATE_SUB(NOW(), INTERVAL 28 DAY)),
 -- Đơn 5: 18 ngày trước - hoàn tất (user 6)
 (6, 'Võ Quốc Bảo', '0918765432', '19 Hòa Bình, Quận Ninh Kiều, Cần Thơ', NULL, 'COD', 4400000, 'completed', DATE_SUB(NOW(), INTERVAL 18 DAY)),
 -- Đơn 6: 11 ngày trước - hoàn tất (user 3)
-(3, 'Trần Thị Minh Thư', '0938456123', '28 Nguyễn Đình Chiểu, Quận 3, TP. Hồ Chí Minh', 'Giao tại lễ tân tòa nhà.', 'COD', 6500000, 'completed', DATE_SUB(NOW(), INTERVAL 11 DAY)),
+(3, 'Trần Thị Minh Thư', '0938456123', '28 Lò Đúc, Quận Hai Bà Trưng, TP. Hà Nội', 'Giao tại lễ tân tòa nhà.', 'COD', 6500000, 'completed', DATE_SUB(NOW(), INTERVAL 11 DAY)),
 -- Đơn 7: 8 ngày trước - đã hủy (user 7)
 (7, 'Đặng Khánh Vy', '0976543219', '104 Lạch Tray, Quận Ngô Quyền, Hải Phòng', 'Đổi sang dung tích nhỏ hơn.', 'COD', 3400000, 'cancelled', DATE_SUB(NOW(), INTERVAL 8 DAY)),
 -- Đơn 8: 4 ngày trước - hoàn tất (user 4)
 (4, 'Lê Hoàng Nam', '0905678234', '88 Bạch Đằng, Quận Hải Châu, Đà Nẵng', 'Kiểm tra kỹ tem chống hàng giả.', 'COD', 5700000, 'completed', DATE_SUB(NOW(), INTERVAL 4 DAY)),
 -- Đơn 9: 2 ngày trước - đang giao (user 2)
-(2, 'Nguyễn Văn An', '0912345678', '145 Phố Huế, Quận Hai Bà Trưng, Hà Nội', 'Nhận hàng sau 18h.', 'COD', 3600000, 'shipping', DATE_SUB(NOW(), INTERVAL 2 DAY)),
+(2, 'Nguyễn Văn An', '0912345678', '145 Phố Huế, Quận Hai Bà Trưng, TP. Hà Nội', 'Nhận hàng sau 18h.', 'COD', 3600000, 'shipping', DATE_SUB(NOW(), INTERVAL 2 DAY)),
 -- Đơn 10: 1 ngày trước - đang giao (user 5)
-(5, 'Phạm Ngọc Linh', '0987234561', '52 Kim Mã, Quận Ba Đình, Hà Nội', 'Gói chống sốc kỹ.', 'COD', 6550000, 'shipping', DATE_SUB(NOW(), INTERVAL 1 DAY)),
+(5, 'Phạm Ngọc Linh', '0987234561', '52 Kim Mã, Quận Ba Đình, TP. Hà Nội', 'Gói chống sốc kỹ.', 'COD', 6550000, 'shipping', DATE_SUB(NOW(), INTERVAL 1 DAY)),
 -- Đơn 11: hôm nay - đã xác nhận (user 6)
 (6, 'Võ Quốc Bảo', '0918765432', '19 Hòa Bình, Quận Ninh Kiều, Cần Thơ', 'Giao nhanh giúp mình để kịp sinh nhật.', 'COD', 3200000, 'confirmed', DATE_SUB(NOW(), INTERVAL 3 HOUR)),
 -- Đơn 12: hôm nay - chờ xử lý (user 2)
-(2, 'Nguyễn Văn An', '0912345678', '145 Phố Huế, Quận Hai Bà Trưng, Hà Nội', 'Tặng kèm ống chiết thử mùi nếu có.', 'COD', 4650000, 'pending', DATE_SUB(NOW(), INTERVAL 30 MINUTE));
+(2, 'Nguyễn Văn An', '0912345678', '145 Phố Huế, Quận Hai Bà Trưng, TP. Hà Nội', 'Tặng kèm ống chiết thử mùi nếu có.', 'COD', 4650000, 'pending', DATE_SUB(NOW(), INTERVAL 30 MINUTE));
 
 -- =====================================================================
 -- 5. CHI TIẾT ĐƠN HÀNG (khớp chính xác 100% với tổng tiền từng đơn)
