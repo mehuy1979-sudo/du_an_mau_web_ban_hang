@@ -137,27 +137,16 @@ function renderFlash(?array $flash = null): void
         ? $flash['type']
         : 'info';
 
-    $icons = [
-        'success' => 'bi-check-circle-fill',
-        'danger'  => 'bi-x-circle-fill',
-        'warning' => 'bi-exclamation-triangle-fill',
-        'info'    => 'bi-info-circle-fill',
-    ];
-    $icon = $icons[$type];
-
-    // Toast popup tự ẩn sau 10 giây (data-bs-delay), hiển thị bên phải.
-    // Navbar sticky có backdrop-filter (tạo stacking context riêng) nên toast
-    // phải có z-index thấp hơn 1030 mới chịu nằm dưới menu như mong đợi.
-    echo '<div class="toast-container app-toast-container position-fixed end-0 p-3" style="z-index: 1020;">'
-        . '<div class="toast app-toast toast-type-' . $type . ' border-0 shadow-lg" role="alert" aria-live="assertive" aria-atomic="true"'
+    // Icon vẽ bằng CSS (assets/css/style.css) nên không phụ thuộc font Bootstrap
+    // Icons từ CDN — nếu CDN không tải được thì toast vẫn hiện đầy đủ.
+    echo '<div class="app-toast-container">'
+        . '<div class="app-toast toast-type-' . $type . '" role="alert" aria-live="assertive" aria-atomic="true"'
         . ' data-bs-delay="10000" data-bs-autohide="true">'
-        . '<div class="d-flex">'
-        . '<div class="toast-body d-flex align-items-start gap-2">'
-        . '<i class="bi ' . $icon . ' fs-5 text-' . $type . '"></i>'
+        . '<div class="toast-body">'
+        . '<span class="toast-icon toast-icon-' . $type . '" aria-hidden="true"></span>'
         . '<div class="flex-grow-1">' . e($flash['message']) . '</div>'
         . '</div>'
-        . '<button type="button" class="btn-close me-2 m-auto" data-bs-dismiss="toast" aria-label="Đóng"></button>'
-        . '</div>'
+        . '<button type="button" class="btn-close" data-bs-dismiss="toast" aria-label="Đóng"></button>'
         . '<div class="toast-progress toast-progress-' . $type . '"></div>'
         . '</div>'
         . '</div>';
@@ -198,9 +187,33 @@ function verifyCsrf(): void
     startSession();
     $token = $_POST['csrf_token'] ?? '';
     if (!hash_equals($_SESSION['csrf_token'] ?? '', $token)) {
-        http_response_code(419);
-        die('Phiên làm việc đã hết hạn, vui lòng tải lại trang.');
+        // Không die() trần trụi nữa: đặt thông báo rồi quay lại trang trước
+        // để người dùng thấy toast lỗi và biết cần tải lại form.
+        setFlash('danger', 'Phiên làm việc đã hết hạn, vui lòng tải lại trang và thử lại.');
+        redirect(csrfBackUrl());
     }
+}
+
+/**
+ * URL quay lại sau khi CSRF thất bại: ưu tiên trang gửi form (referer cùng host),
+ * nếu không có thì về trang chủ.
+ */
+function csrfBackUrl(): string
+{
+    $referer = $_SERVER['HTTP_REFERER'] ?? '';
+    if ($referer !== '') {
+        $refHost  = parse_url($referer, PHP_URL_HOST);
+        $selfHost = preg_replace('/:\d+$/', '', $_SERVER['HTTP_HOST'] ?? '');
+        if ($refHost && $refHost === $selfHost) {
+            $path  = parse_url($referer, PHP_URL_PATH);
+            $query = parse_url($referer, PHP_URL_QUERY);
+            // Chỉ nhận đường dẫn nội bộ, tránh protocol-relative "//host" (open redirect)
+            if ($path && $path[0] === '/' && !str_starts_with($path, '//')) {
+                return $path . ($query ? '?' . $query : '');
+            }
+        }
+    }
+    return '?act=/';
 }
 
 // ===================== HELPERS =====================

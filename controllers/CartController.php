@@ -115,6 +115,8 @@ class CartController
         if ($this->modelCart->findItem($userId, $productId)) {
             $this->modelCart->remove($userId, $productId);
             setFlash('success', 'Đã xóa sản phẩm khỏi giỏ hàng.');
+        } else {
+            setFlash('warning', 'Sản phẩm không có trong giỏ hàng.');
         }
 
         redirect('?act=gio-hang');

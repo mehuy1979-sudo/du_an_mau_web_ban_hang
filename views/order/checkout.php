@@ -9,15 +9,17 @@ require './views/layout/header.php';
     <h1>Đặt hàng</h1>
 </div>
 
+<?php if ($errors): ?>
+    <div class="form-errors" role="alert">
+        <i class="bi bi-exclamation-triangle-fill"></i>
+        <div><?= e(implode(' ', $errors)) ?></div>
+    </div>
+<?php endif; ?>
+
 <?php if (!empty($hasInvalid)): ?>
     <div class="form-errors" role="alert">
         <i class="bi bi-exclamation-triangle-fill"></i>
         <div>Một số sản phẩm đã thay đổi tồn kho. Vui lòng kiểm tra lại giỏ hàng trước khi đặt.</div>
-    </div>
-<?php elseif ($errors): ?>
-    <div class="form-errors" role="alert">
-        <i class="bi bi-exclamation-triangle-fill"></i>
-        <div><?= e(implode(' ', $errors)) ?></div>
     </div>
 <?php endif; ?>
 

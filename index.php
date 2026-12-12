@@ -38,6 +38,26 @@ require_once './models/CouponModel.php';
 // Route
 $act = $_GET['act'] ?? '/';
 
+// Lưới an toàn: nếu có exception/error không lường trước (lỗi CSDL, route lạ,
+// dữ liệu bất thường...) thì hiện thông báo cho người dùng thay vì trang trắng.
+set_exception_handler(function (Throwable $e) use ($act): void {
+    error_log('[perfume-shop] ' . $e->getMessage() . ' in ' . $e->getFile() . ':' . $e->getLine());
+
+    // Route admin quay về dashboard, route client quay về trang chủ để tránh lặp lỗi.
+    $fallback = str_starts_with((string) $act, 'admin') ? '?act=admin' : '?act=/';
+    $message  = 'Có lỗi xảy ra khi xử lý yêu cầu. Vui lòng thử lại.';
+
+    if (!headers_sent()) {
+        setFlash('danger', $message);
+        redirect($fallback);
+    }
+
+    // Trường hợp đã in ra một phần trang: vẫn cố gắng hiện thông báo.
+    echo '<div class="form-errors m-3" role="alert">'
+        . '<i class="bi bi-exclamation-triangle-fill"></i>'
+        . '<div>' . e($message) . '</div></div>';
+});
+
 
 // Để bảo bảo tính chất chỉ gọi 1 hàm Controller để xử lý request thì mình sử dụng match
 
@@ -139,4 +159,10 @@ match ($act) {
     'admin-ma-giam-gia-cap-nhat' => (new AdminCouponController())->update(),
     'admin-ma-giam-gia-an-hien' => (new AdminCouponController())->toggleStatus(),
     'admin-ma-giam-gia-xoa'     => (new AdminCouponController())->destroy(),
+
+    // Route không tồn tại: báo cho người dùng thay vì trang lỗi/trắng
+    default => (function () use ($act) {
+        setFlash('warning', 'Trang bạn tìm không tồn tại hoặc đã bị xóa.');
+        redirect(str_starts_with((string) $act, 'admin') ? '?act=admin' : '?act=/');
+    })(),
 };

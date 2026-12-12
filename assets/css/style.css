@@ -1967,22 +1967,32 @@ a:hover { color: var(--brass-deep); }
 }
 
 /* ---------------------------------------------------------------- toast */
-.toast-container {
-    width: min(380px, calc(100vw - 1.5rem));
-    pointer-events: none;
-}
-
+/* Toast tự chứa hoàn toàn (không phụ thuộc Bootstrap CSS/CDN) để thông báo
+   luôn hiển thị đúng vị trí kể cả khi CDN không tải được. */
 .app-toast-container {
+    position: fixed;
     top: var(--toast-top, 76px);
+    right: 0;
+    z-index: 1020;
+    display: flex;
+    flex-direction: column;
+    gap: .5rem;
+    width: min(380px, calc(100vw - 1.5rem));
+    padding: .75rem;
     max-height: calc(100vh - var(--toast-top, 76px) - 1rem);
     overflow-y: auto;
     overflow-x: hidden;
+    pointer-events: none;
 }
 
 .app-toast-container .app-toast {
     pointer-events: auto;
     position: relative;
     overflow: hidden;
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    padding: .75rem .9rem;
     background: #0e3a2c;
     color: #fff;
     border: 1px solid #0e3a2c;
@@ -1992,13 +2002,148 @@ a:hover { color: var(--brass-deep); }
     animation: toastSlideIn .25s ease-out;
 }
 
-.app-toast-container .toast-body { color: #fff; font-size: .86rem; }
+.app-toast-container .toast-body {
+    display: flex;
+    align-items: flex-start;
+    gap: .5rem;
+    flex: 1 1 auto;
+    color: #fff;
+    font-size: .86rem;
+    line-height: 1.45;
+    word-break: break-word;
+}
+
+.app-toast-container .toast-body > .flex-grow-1 { flex: 1 1 auto; }
 
 .app-toast-container .toast-type-success { border-left-color: #57c39a; }
 .app-toast-container .toast-type-danger { border-left-color: #f08a72; }
 .app-toast-container .toast-type-warning { border-left-color: var(--amber); }
 
-.app-toast-container .btn-close { filter: invert(1) grayscale(1); opacity: .6; }
+/* Icon trạng thái: hình tròn có ký hiệu vẽ bằng CSS (không cần icon font) */
+.app-toast-container .toast-icon {
+    flex: 0 0 auto;
+    position: relative;
+    width: 1.05rem;
+    height: 1.05rem;
+    margin-top: .1rem;
+    border-radius: 50%;
+    background: var(--amber);
+}
+
+.app-toast-container .toast-icon-success { background: #57c39a; }
+.app-toast-container .toast-icon-danger  { background: #f08a72; }
+.app-toast-container .toast-icon-warning { background: var(--amber); }
+
+.app-toast-container .toast-icon-success::after,
+.app-toast-container .toast-icon-danger::before,
+.app-toast-container .toast-icon-danger::after,
+.app-toast-container .toast-icon-warning::after,
+.app-toast-container .toast-icon-info::after {
+    content: "";
+    position: absolute;
+}
+
+/* dấu check */
+.app-toast-container .toast-icon-success::after {
+    top: 50%;
+    left: 50%;
+    width: .28rem;
+    height: .5rem;
+    border: solid #0e3a2c;
+    border-width: 0 2px 2px 0;
+    transform: translate(-50%, -62%) rotate(45deg);
+}
+
+/* dấu x */
+.app-toast-container .toast-icon-danger::before,
+.app-toast-container .toast-icon-danger::after {
+    top: 50%;
+    left: 50%;
+    width: .5rem;
+    height: 2px;
+    background: #0e3a2c;
+    border-radius: 2px;
+}
+
+.app-toast-container .toast-icon-danger::before { transform: translate(-50%, -50%) rotate(45deg); }
+.app-toast-container .toast-icon-danger::after  { transform: translate(-50%, -50%) rotate(-45deg); }
+
+/* dấu chấm than: gạch dọc + chấm tròn phía dưới */
+.app-toast-container .toast-icon-warning::after {
+    top: 22%;
+    left: 50%;
+    width: 2px;
+    height: .34rem;
+    background: #0e3a2c;
+    border-radius: 2px;
+    transform: translateX(-50%);
+}
+
+.app-toast-container .toast-icon-warning::before {
+    content: "";
+    position: absolute;
+    bottom: 18%;
+    left: 50%;
+    width: 2px;
+    height: 2px;
+    background: #0e3a2c;
+    border-radius: 50%;
+    transform: translateX(-50%);
+}
+
+/* dấu "i" thông tin: chấm tròn phía trên + gạch dọc phía dưới */
+.app-toast-container .toast-icon-info::after {
+    top: 40%;
+    left: 50%;
+    width: 2px;
+    height: .36rem;
+    background: #0e3a2c;
+    border-radius: 2px;
+    transform: translateX(-50%);
+}
+
+.app-toast-container .toast-icon-info::before {
+    content: "";
+    position: absolute;
+    top: 18%;
+    left: 50%;
+    width: 2px;
+    height: 2px;
+    background: #0e3a2c;
+    border-radius: 50%;
+    transform: translateX(-50%);
+}
+
+/* Nút đóng: dựng bằng CSS để không cần Bootstrap */
+.app-toast-container .btn-close {
+    flex: 0 0 auto;
+    position: relative;
+    width: 1.1rem;
+    height: 1.1rem;
+    margin: .1rem 0 .1rem .25rem;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    cursor: pointer;
+    opacity: .6;
+    transition: opacity .15s ease;
+}
+
+.app-toast-container .btn-close::before,
+.app-toast-container .btn-close::after {
+    content: "";
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 100%;
+    height: 2px;
+    background: #fff;
+    border-radius: 2px;
+}
+
+.app-toast-container .btn-close::before { transform: translate(-50%, -50%) rotate(45deg); }
+.app-toast-container .btn-close::after  { transform: translate(-50%, -50%) rotate(-45deg); }
 .app-toast-container .btn-close:hover { opacity: 1; }
 
 .toast-progress {
@@ -2009,6 +2154,7 @@ a:hover { color: var(--brass-deep); }
     width: 100%;
     background-color: var(--amber);
     transform-origin: left;
+    transform: scaleX(0);
     animation: toastProgress 10s linear forwards;
 }
 
@@ -2021,9 +2167,12 @@ a:hover { color: var(--brass-deep); }
     to   { transform: scaleX(0); }
 }
 
+/* Chỉ dùng opacity + dịch dọc nhẹ: nếu animation không chạy được (người dùng tắt
+   hiệu ứng, extension chặn,...) toast vẫn nằm đúng chỗ và nhìn thấy được,
+   không bị đẩy ra ngoài màn hình như khi trượt ngang 100%. */
 @keyframes toastSlideIn {
-    from { opacity: 0; transform: translateX(100%); }
-    to   { opacity: 1; transform: translateX(0); }
+    from { opacity: 0; transform: translateY(-8px); }
+    to   { opacity: 1; transform: translateY(0); }
 }
 
 

@@ -31,6 +31,8 @@ class OrderController
             redirect('?act=gio-hang');
         }
 
+        $errors = $this->errors;
+
         $total = 0;
         $hasInvalid = false;
         foreach ($items as $item) {
@@ -96,10 +98,12 @@ class OrderController
 
         // Kiểm tra lại tồn kho theo dữ liệu mới nhất
         $validItems = [];
+        $hasInvalid = false;
         foreach ($items as $item) {
             $product = $this->modelProduct->find((int) $item['product_id']);
             if (!$product || (int) $product['stock'] < (int) $item['quantity']) {
                 $this->errors[] = 'Sản phẩm "' . $item['name'] . '" không còn đủ số lượng.';
+                $hasInvalid = true;
                 continue;
             }
             $validItems[] = $item;
@@ -113,7 +117,7 @@ class OrderController
             [$coupon, $discount, $couponCode, $couponError] = $this->couponContext($total);
             $grandTotal = max(0, $total - $discount);
             $user = $this->modelUser->findById($userId);
-            $hasInvalid = true;
+            $errors = $this->errors;
             $title = 'Đặt hàng';
             require_once './views/order/checkout.php';
             return;
@@ -170,6 +174,7 @@ class OrderController
         $userId = (int) currentUser()['id'];
         $items  = $this->modelCart->getItems($userId);
         if (!$items) {
+            setFlash('warning', 'Giỏ hàng đang trống nên chưa thể áp dụng mã giảm giá.');
             redirect('?act=gio-hang');
         }
 
@@ -199,6 +204,7 @@ class OrderController
         verifyCsrf();
 
         unset($_SESSION['checkout_coupon']);
+        setFlash('info', 'Đã bỏ mã giảm giá.');
         redirect('?act=thanh-toan');
     }
 
